@@ -10,9 +10,21 @@ export default defineNuxtConfig({
     '@nuxt/ui',
     '@nuxtjs/seo'
   ],
-
   devtools: {
     enabled: true
+  },
+
+  app: {
+    head: {
+      link: [
+        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+        {
+          rel: 'stylesheet',
+          href: 'https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap'
+        }
+      ]
+    }
   },
 
   css: ['~/assets/css/main.css'],
@@ -26,6 +38,33 @@ export default defineNuxtConfig({
 
   colorMode: {
     preference: 'dark'
+  },
+
+  runtimeConfig: {
+    mongodbUri: process.env.MONGODB_URI || '',
+    appUserId: process.env.APP_USER_ID || 'default',
+    githubClientId: process.env.GITHUB_CLIENT_ID || '',
+    githubClientSecret: process.env.GITHUB_CLIENT_SECRET || '',
+    authSessionSecret: process.env.AUTH_SESSION_SECRET || '',
+    adminGithubLogins: process.env.ADMIN_GITHUB_LOGINS || '',
+    public: {
+      appUrl: process.env.NUXT_PUBLIC_APP_URL || 'http://localhost:3000'
+    }
+  },
+
+  compatibilityDate: '2026-06-30',
+
+  nitro: {
+    preset: process.env.VERCEL ? 'vercel' : undefined
+  },
+
+  eslint: {
+    config: {
+      stylistic: {
+        commaDangle: 'never',
+        braceStyle: '1tbs'
+      }
+    }
   },
 
   ogImage: {
@@ -65,32 +104,5 @@ export default defineNuxtConfig({
       '/admin/**'
     ],
     sources: ['/api/__sitemap__/urls']
-  },
-
-  runtimeConfig: {
-    mongodbUri: process.env.MONGODB_URI || '',
-    appUserId: process.env.APP_USER_ID || 'default',
-    githubClientId: process.env.GITHUB_CLIENT_ID || '',
-    githubClientSecret: process.env.GITHUB_CLIENT_SECRET || '',
-    authSessionSecret: process.env.AUTH_SESSION_SECRET || '',
-    adminGithubLogins: process.env.ADMIN_GITHUB_LOGINS || '',
-    public: {
-      appUrl: process.env.NUXT_PUBLIC_APP_URL || 'http://localhost:3000'
-    }
-  },
-
-  compatibilityDate: '2026-06-30',
-
-  nitro: {
-    preset: process.env.VERCEL ? 'vercel' : undefined
-  },
-
-  eslint: {
-    config: {
-      stylistic: {
-        commaDangle: 'never',
-        braceStyle: '1tbs'
-      }
-    }
   }
 })
