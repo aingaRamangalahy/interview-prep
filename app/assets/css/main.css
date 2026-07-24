@@ -4,6 +4,8 @@
 
 @theme static {
   --font-sans: 'Public Sans', sans-serif;
+  --font-display: 'Space Grotesk', 'Public Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 /* Monochrome primary — crisp black/white instead of a shaded palette. */
