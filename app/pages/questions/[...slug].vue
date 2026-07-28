@@ -16,6 +16,7 @@ const draftHint = ref('')
 const draftAnswer = ref('')
 const isArchiving = ref(false)
 const showArchiveConfirm = ref(false)
+const isGeneratingImage = ref(false)
 
 const questionId = computed(() => {
   const param = route.params.slug
@@ -101,6 +102,31 @@ async function toggleArchive() {
     toast.add({ title: 'Failed to update question status', color: 'error' })
   } finally {
     isArchiving.value = false
+  }
+}
+
+async function generateQuestionImage() {
+  if (!question.value || isGeneratingImage.value) return
+
+  try {
+    isGeneratingImage.value = true
+    const blob = await $fetch<Blob>('/api/questions/image', {
+      query: { id: question.value.id },
+      responseType: 'blob'
+    })
+
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = `${question.value.id.replace(/[/\\?%*:|"<>]/g, '-')}.png`
+    anchor.click()
+    URL.revokeObjectURL(url)
+
+    toast.add({ title: 'Question image downloaded', color: 'success' })
+  } catch {
+    toast.add({ title: 'Failed to generate question image', color: 'error' })
+  } finally {
+    isGeneratingImage.value = false
   }
 }
 </script>
@@ -210,6 +236,17 @@ async function toggleArchive() {
             @click="showArchiveConfirm = true"
           >
             Archive
+          </UButton>
+          <UButton
+            v-if="isAdmin"
+            color="neutral"
+            variant="soft"
+            icon="i-lucide-image"
+            size="sm"
+            :loading="isGeneratingImage"
+            @click="generateQuestionImage"
+          >
+            Generate image
           </UButton>
           <UButton
             v-if="isAdmin && !isEditing"

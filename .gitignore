@@ -24,4 +24,4 @@ logs
 .env.*
 !.env.example
 
-posts/*
+posts/
