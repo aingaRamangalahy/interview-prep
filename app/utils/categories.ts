@@ -5,6 +5,7 @@ export const SUBCATEGORY_LABELS: Record<Subcategory, string> = {
   'javascript': 'JavaScript',
   'typescript': 'TypeScript',
   'vue': 'Vue',
+  'react': 'React',
   'angular': 'Angular',
   'node': 'Node.js',
   'problem-solving': 'Problem Solving',
@@ -17,6 +18,7 @@ export const SUBCATEGORY_ICONS: Record<Subcategory, string> = {
   'javascript': 'i-simple-icons-javascript',
   'typescript': 'i-simple-icons-typescript',
   'vue': 'i-simple-icons-vuedotjs',
+  'react': 'i-simple-icons-react',
   'angular': 'i-simple-icons-angular',
   'node': 'i-simple-icons-nodedotjs',
   'problem-solving': 'i-lucide-puzzle',
@@ -35,6 +37,7 @@ export const TECHNICAL_SUBCATEGORIES: Subcategory[] = [
   'javascript',
   'typescript',
   'vue',
+  'react',
   'angular',
   'node',
   'problem-solving'
@@ -58,6 +61,7 @@ export const PRACTICE_MODE_OPTIONS: { value: PracticeModePreset, label: string, 
   { value: 'javascript', label: 'JavaScript Only' },
   { value: 'typescript', label: 'TypeScript Only' },
   { value: 'vue', label: 'Vue Only' },
+  { value: 'react', label: 'React Only' },
   { value: 'angular', label: 'Angular Only' },
   { value: 'node', label: 'Node Only' },
   { value: 'problem-solving', label: 'Problem Solving Only' },
@@ -78,6 +82,7 @@ export function getSubcategoriesForMode(
     case 'javascript':
     case 'typescript':
     case 'vue':
+    case 'react':
     case 'angular':
     case 'node':
     case 'problem-solving':

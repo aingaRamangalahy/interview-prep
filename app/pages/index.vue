@@ -232,17 +232,28 @@ defineShortcuts({
           </div>
 
           <div class="space-y-3">
-            <UButton
-              size="xl"
-              :loading="pending"
-              class="h-14 rounded-2xl px-8 text-base font-medium sm:h-16 sm:px-10"
-              @click="startTodaySession"
-            >
-              Start Session
-              <UKbd class="ml-2 hidden sm:inline-flex">
-                Enter
-              </UKbd>
-            </UButton>
+            <div class="flex flex-wrap items-center gap-3">
+              <UButton
+                size="xl"
+                :loading="pending"
+                class="h-14 rounded-2xl px-8 text-base font-medium sm:h-16 sm:px-10"
+                @click="startTodaySession"
+              >
+                Start Session
+                <UKbd class="ml-2 hidden sm:inline-flex">
+                  Enter
+                </UKbd>
+              </UButton>
+              <UButton
+                to="/practice"
+                size="xl"
+                color="neutral"
+                variant="soft"
+                class="h-14 rounded-2xl px-8 text-base font-medium sm:h-16 sm:px-10"
+              >
+                Custom practice
+              </UButton>
+            </div>
 
             <p class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-dimmed">
               <span>{{ displayDueCount }} in this session</span>

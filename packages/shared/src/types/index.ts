@@ -4,6 +4,7 @@ export type Subcategory
   = | 'javascript'
     | 'typescript'
     | 'vue'
+    | 'react'
     | 'angular'
     | 'node'
     | 'problem-solving'
