@@ -1,31 +1,33 @@
 export type Category = 'technical' | 'non-technical'
 
-export type Subcategory =
-  | 'javascript'
-  | 'typescript'
-  | 'vue'
-  | 'angular'
-  | 'node'
-  | 'problem-solving'
-  | 'behavioral'
-  | 'communication'
-  | 'career'
+export type Subcategory
+  = | 'javascript'
+    | 'typescript'
+    | 'vue'
+    | 'react'
+    | 'angular'
+    | 'node'
+    | 'problem-solving'
+    | 'behavioral'
+    | 'communication'
+    | 'career'
 
 export type Difficulty = 'easy' | 'medium' | 'hard'
 
 export type Rating = 'easy' | 'good' | 'hard' | 'again'
 
-export type PracticeModePreset =
-  | 'mixed'
-  | 'technical'
-  | 'non-technical'
-  | 'javascript'
-  | 'typescript'
-  | 'vue'
-  | 'angular'
-  | 'node'
-  | 'problem-solving'
-  | 'custom'
+export type PracticeModePreset
+  = | 'mixed'
+    | 'technical'
+    | 'non-technical'
+    | 'javascript'
+    | 'typescript'
+    | 'vue'
+    | 'react'
+    | 'angular'
+    | 'node'
+    | 'problem-solving'
+    | 'custom'
 
 export type QuestionContentStatus = 'active' | 'archived'
 
