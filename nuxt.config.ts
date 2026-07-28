@@ -55,7 +55,13 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-06-30',
 
   nitro: {
-    preset: process.env.VERCEL ? 'vercel' : undefined
+    preset: process.env.VERCEL ? 'vercel' : undefined,
+    serverAssets: [
+      {
+        baseName: 'fonts',
+        dir: './server/assets/fonts'
+      }
+    ]
   },
 
   eslint: {
