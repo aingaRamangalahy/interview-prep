@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { Difficulty, QuestionStatus, Subcategory } from '~/types'
+import type { TableColumn } from '@nuxt/ui'
+import type { Difficulty, Question, QuestionStatus, Subcategory } from '~/types'
 import { ALL_SUBCATEGORIES, DIFFICULTY_COLORS, formatDifficulty, formatSubcategory, SUBCATEGORY_ICONS } from '~/utils/categories'
 
 useSiteSeo({
@@ -44,11 +45,43 @@ const hasActiveFilters = computed(() =>
   search.value.trim() !== '' || subcategory.value !== 'all' || difficulty.value !== 'all' || status.value !== 'all'
 )
 
+const columns: TableColumn<Question>[] = [
+  {
+    accessorKey: 'title',
+    header: 'Question',
+    meta: {
+      class: {
+        td: 'w-full max-w-0 whitespace-normal'
+      }
+    }
+  },
+  {
+    accessorKey: 'subcategory',
+    header: 'Topic'
+  },
+  {
+    accessorKey: 'difficulty',
+    header: 'Difficulty'
+  },
+  {
+    id: 'status',
+    header: 'Status'
+  },
+  {
+    id: 'actions',
+    header: ''
+  }
+]
+
 function clearFilters() {
   search.value = ''
   subcategory.value = 'all'
   difficulty.value = 'all'
   status.value = 'all'
+}
+
+function onRowSelect(_event: Event, row: { original: Question }) {
+  navigateTo(`/questions/${row.original.id}`)
 }
 
 const jsonExample = `[
@@ -154,7 +187,7 @@ async function handleImportJson() {
             Questions
           </h1>
           <p class="text-sm text-muted sm:text-base">
-            Browse JavaScript, TypeScript, Vue, and behavioral interview questions with ideal answers.
+            Browse JavaScript, TypeScript, Vue, React, and behavioral interview questions with ideal answers.
           </p>
         </div>
 
@@ -168,174 +201,171 @@ async function handleImportJson() {
       </div>
     </section>
 
-    <UCard>
-      <div class="space-y-3">
-        <div class="flex items-center justify-between gap-3">
-          <p class="text-sm font-medium text-highlighted">
-            Filter library
-          </p>
-          <div class="flex items-center gap-2">
-            <UButton
-              v-if="hasActiveFilters"
-              color="neutral"
-              variant="ghost"
-              size="xs"
-              icon="i-lucide-x"
-              @click="clearFilters"
-            >
-              Clear
-            </UButton>
-            <UBadge
-              color="neutral"
-              variant="soft"
-            >
-              {{ filteredQuestions.length }} result{{ filteredQuestions.length === 1 ? '' : 's' }}
-            </UBadge>
-          </div>
+    <UCard :ui="{ body: 'space-y-4' }">
+      <div class="flex items-center justify-between gap-3">
+        <p class="text-sm font-medium text-highlighted">
+          Filter library
+        </p>
+        <div class="flex items-center gap-2">
+          <UButton
+            v-if="hasActiveFilters"
+            color="neutral"
+            variant="ghost"
+            size="xs"
+            icon="i-lucide-x"
+            @click="clearFilters"
+          >
+            Clear
+          </UButton>
+          <UBadge
+            color="neutral"
+            variant="soft"
+          >
+            {{ filteredQuestions.length }} result{{ filteredQuestions.length === 1 ? '' : 's' }}
+          </UBadge>
         </div>
+      </div>
 
-        <div class="grid gap-3 sm:grid-cols-2">
-          <UInput
-            v-model="search"
-            icon="i-lucide-search"
-            placeholder="Search questions..."
-          />
-          <USelect
-            v-model="subcategory"
-            :items="[
-              { label: 'All topics', value: 'all' },
-              ...ALL_SUBCATEGORIES.map(s => ({ label: formatSubcategory(s), value: s }))
-            ]"
-          />
-          <USelect
-            v-model="difficulty"
-            :items="[
-              { label: 'All difficulties', value: 'all' },
-              { label: 'Easy', value: 'easy' },
-              { label: 'Medium', value: 'medium' },
-              { label: 'Hard', value: 'hard' }
-            ]"
-          />
-          <USelect
-            v-model="status"
-            :items="[
-              { label: 'All statuses', value: 'all' },
-              { label: 'New', value: 'new' },
-              { label: 'Due today', value: 'due' },
-              { label: 'Mastered', value: 'mastered' },
-              { label: 'Scheduled', value: 'scheduled' }
-            ]"
-          />
-        </div>
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <UInput
+          v-model="search"
+          icon="i-lucide-search"
+          placeholder="Search questions..."
+        />
+        <USelect
+          v-model="subcategory"
+          :items="[
+            { label: 'All topics', value: 'all' },
+            ...ALL_SUBCATEGORIES.map(s => ({ label: formatSubcategory(s), value: s }))
+          ]"
+        />
+        <USelect
+          v-model="difficulty"
+          :items="[
+            { label: 'All difficulties', value: 'all' },
+            { label: 'Easy', value: 'easy' },
+            { label: 'Medium', value: 'medium' },
+            { label: 'Hard', value: 'hard' }
+          ]"
+        />
+        <USelect
+          v-model="status"
+          :items="[
+            { label: 'All statuses', value: 'all' },
+            { label: 'New', value: 'new' },
+            { label: 'Due today', value: 'due' },
+            { label: 'Mastered', value: 'mastered' },
+            { label: 'Scheduled', value: 'scheduled' }
+          ]"
+        />
       </div>
     </UCard>
 
-    <div
-      v-if="pending"
-      class="space-y-3"
-    >
-      <USkeleton
-        v-for="i in 5"
-        :key="i"
-        class="h-16 w-full"
-      />
-    </div>
-
-    <div
-      v-else-if="filteredQuestions.length === 0"
-      class="rounded-2xl border border-dashed border-default p-10 text-center"
-    >
-      <UIcon
-        name="i-lucide-search-x"
-        class="mx-auto mb-3 size-6 text-muted"
-      />
-      <p class="text-sm text-muted">
-        No questions match these filters.
-      </p>
-      <UButton
-        v-if="hasActiveFilters"
-        class="mt-3"
-        color="neutral"
-        variant="soft"
-        size="sm"
-        @click="clearFilters"
+    <div class="overflow-hidden rounded-2xl border border-default/80 bg-default">
+      <UTable
+        :data="filteredQuestions"
+        :columns="columns"
+        :loading="pending"
+        loading-color="neutral"
+        sticky
+        :virtualize="filteredQuestions.length > 40 ? { estimateSize: 64, overscan: 8 } : false"
+        :get-row-id="(row: Question) => row.id"
+        class="max-h-[min(70dvh,52rem)]"
+        :ui="{
+          base: 'table-fixed',
+          th: 'bg-elevated/60',
+          td: 'align-middle'
+        }"
+        @select="onRowSelect"
       >
-        Clear filters
-      </UButton>
-    </div>
-
-    <div
-      v-else
-      class="space-y-2"
-    >
-      <div
-        v-for="question in filteredQuestions"
-        :key="question.id"
-        class="group flex items-center justify-between gap-4 rounded-2xl border border-default bg-elevated/20 p-4 transition-all hover:-translate-y-0.5 hover:border-primary/35 hover:bg-elevated/45"
-      >
-        <NuxtLink
-          :to="`/questions/${question.id}`"
-          class="min-w-0 flex-1 space-y-1.5"
-        >
-          <p class="truncate font-medium text-highlighted">
-            {{ question.title }}
-          </p>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <UBadge
-              color="neutral"
-              variant="subtle"
-              size="sm"
-              :icon="SUBCATEGORY_ICONS[question.subcategory]"
+        <template #title-cell="{ row }">
+          <div class="min-w-0 space-y-1.5 py-0.5">
+            <p class="truncate font-medium text-highlighted">
+              {{ row.original.title }}
+            </p>
+            <div
+              v-if="(isAdmin && row.original.status === 'archived') || (!isVisitor && isMuted(row.original.id))"
+              class="flex flex-wrap items-center gap-1.5"
             >
-              {{ formatSubcategory(question.subcategory) }}
-            </UBadge>
-            <UBadge
-              :color="DIFFICULTY_COLORS[question.difficulty]"
-              variant="subtle"
-              size="sm"
-            >
-              {{ formatDifficulty(question.difficulty) }}
-            </UBadge>
-            <UBadge
-              v-if="isAdmin && question.status === 'archived'"
-              color="neutral"
-              variant="soft"
-              size="sm"
-              icon="i-lucide-archive"
-            >
-              Archived
-            </UBadge>
-            <UBadge
-              v-if="!isVisitor && isMuted(question.id)"
-              color="neutral"
-              variant="soft"
-              size="sm"
-              icon="i-lucide-bell-off"
-            >
-              Muted
-            </UBadge>
+              <UBadge
+                v-if="isAdmin && row.original.status === 'archived'"
+                color="neutral"
+                variant="soft"
+                size="sm"
+                icon="i-lucide-archive"
+              >
+                Archived
+              </UBadge>
+              <UBadge
+                v-if="!isVisitor && isMuted(row.original.id)"
+                color="neutral"
+                variant="soft"
+                size="sm"
+                icon="i-lucide-bell-off"
+              >
+                Muted
+              </UBadge>
+            </div>
           </div>
-        </NuxtLink>
-        <div class="flex items-center gap-2">
-          <UButton
-            v-if="!isVisitor"
-            :icon="isMuted(question.id) ? 'i-lucide-bell' : 'i-lucide-bell-off'"
+        </template>
+
+        <template #subcategory-cell="{ row }">
+          <UBadge
             color="neutral"
-            variant="ghost"
+            variant="subtle"
             size="sm"
-            square
-            :aria-label="isMuted(question.id) ? 'Unmute question' : 'Mute question'"
-            @click="toggleMute(question.id)"
-          />
-          <QuestionStatusBadge :status="getQuestionStatus(question.id)" />
-          <NuxtLink :to="`/questions/${question.id}`">
+            :icon="SUBCATEGORY_ICONS[row.original.subcategory]"
+          >
+            {{ formatSubcategory(row.original.subcategory) }}
+          </UBadge>
+        </template>
+
+        <template #difficulty-cell="{ row }">
+          <UBadge
+            :color="DIFFICULTY_COLORS[row.original.difficulty]"
+            variant="subtle"
+            size="sm"
+          >
+            {{ formatDifficulty(row.original.difficulty) }}
+          </UBadge>
+        </template>
+
+        <template #status-cell="{ row }">
+          <QuestionStatusBadge :status="getQuestionStatus(row.original.id)" />
+        </template>
+
+        <template #actions-cell="{ row }">
+          <div class="flex items-center justify-end gap-1">
+            <UButton
+              v-if="!isVisitor"
+              :icon="isMuted(row.original.id) ? 'i-lucide-bell' : 'i-lucide-bell-off'"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              square
+              :aria-label="isMuted(row.original.id) ? 'Unmute question' : 'Mute question'"
+              @click.stop="toggleMute(row.original.id)"
+            />
             <UIcon
               name="i-lucide-chevron-right"
-              class="size-4 text-muted transition-transform group-hover:translate-x-0.5"
+              class="size-4 text-muted"
             />
-          </NuxtLink>
-        </div>
-      </div>
+          </div>
+        </template>
+
+        <template #empty>
+          <div class="py-8">
+            <UEmpty
+              icon="i-lucide-search-x"
+              title="No questions match"
+              description="Try clearing filters or searching for a different topic."
+              :actions="hasActiveFilters
+                ? [{ label: 'Clear filters', color: 'neutral', variant: 'soft', onClick: clearFilters }]
+                : undefined"
+            />
+          </div>
+        </template>
+      </UTable>
     </div>
 
     <UModal v-model:open="showCreateModal">
