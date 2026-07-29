@@ -21,28 +21,72 @@ interface FontCache {
 
 let fontCache: FontCache | null = null
 
-function toArrayBuffer(data: Buffer | Uint8Array | ArrayBuffer): ArrayBuffer {
+function toArrayBuffer(data: unknown): ArrayBuffer | null {
+  if (!data) return null
   if (data instanceof ArrayBuffer) return data
-  return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer
+  if (ArrayBuffer.isView(data)) {
+    return data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) as ArrayBuffer
+  }
+  // Node Buffer serialized across some runtimes
+  if (
+    typeof data === 'object'
+    && data !== null
+    && 'type' in data
+    && (data as { type?: string }).type === 'Buffer'
+    && Array.isArray((data as { data?: unknown }).data)
+  ) {
+    return Uint8Array.from((data as unknown as { data: number[] }).data).buffer
+  }
+  // Vercel/Nitro quirk: binary sometimes arrives as a numeric-keyed object
+  if (typeof data === 'object' && data !== null) {
+    const values = Object.values(data as Record<string, unknown>)
+    if (values.length > 0 && values.every(value => typeof value === 'number')) {
+      return Uint8Array.from(values as number[]).buffer
+    }
+  }
+  return null
+}
+
+async function readFromStorage(base: string, key: string): Promise<ArrayBuffer | null> {
+  const storage = useStorage(base)
+  try {
+    const raw = await storage.getItemRaw(key)
+    const fromRaw = toArrayBuffer(raw)
+    if (fromRaw) return fromRaw
+  } catch {
+    // Some asset drivers only implement getItem.
+  }
+
+  try {
+    const item = await storage.getItem(key)
+    return toArrayBuffer(item)
+  } catch {
+    return null
+  }
 }
 
 async function readFontAsset(name: string): Promise<ArrayBuffer | null> {
-  const candidates = [
+  // Production (bundled): Nuxt exposes `server/assets/**` under assets:server
+  // Dev (fs): custom serverAssets baseName `fonts` is available as assets:fonts
+  const storageCandidates: Array<[string, string]> = [
+    ['assets:server', `fonts/${name}`],
+    ['assets:server:fonts', name],
+    ['assets:fonts', name]
+  ]
+
+  for (const [base, key] of storageCandidates) {
+    const data = await readFromStorage(base, key)
+    if (data) return data
+  }
+
+  const fileCandidates = [
     join(process.cwd(), 'server/assets/fonts', name),
     join(fileURLToPath(new URL('../assets/fonts', import.meta.url)), name)
   ]
 
-  try {
-    const fromStorage = await useStorage('assets:fonts').getItemRaw(name)
-    if (fromStorage) return toArrayBuffer(fromStorage as Buffer)
-  } catch {
-    // Fall through to filesystem candidates.
-  }
-
-  for (const path of candidates) {
+  for (const path of fileCandidates) {
     try {
-      const file = await readFile(path)
-      return toArrayBuffer(file)
+      return toArrayBuffer(await readFile(path))
     } catch {
       // try next candidate
     }
@@ -349,12 +393,19 @@ export async function renderQuestionShareImage(input: {
     ]
   })
 
-  const resvg = new Resvg(svg, {
-    fitTo: {
-      mode: 'width',
-      value: WIDTH
-    }
-  })
-
-  return Buffer.from(resvg.render().asPng())
+  try {
+    const resvg = new Resvg(svg, {
+      fitTo: {
+        mode: 'width',
+        value: WIDTH
+      }
+    })
+    return Buffer.from(resvg.render().asPng())
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : 'Unknown Resvg error'
+    throw createError({
+      statusCode: 500,
+      statusMessage: `Failed to render question image: ${detail}`
+    })
+  }
 }

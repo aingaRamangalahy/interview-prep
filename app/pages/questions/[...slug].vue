@@ -110,11 +110,13 @@ async function generateQuestionImage() {
 
   try {
     isGeneratingImage.value = true
-    const blob = await $fetch<Blob>('/api/questions/image', {
-      query: { id: question.value.id },
-      responseType: 'blob'
-    })
+    const response = await fetch(`/api/questions/image?${new URLSearchParams({ id: question.value.id })}`)
+    if (!response.ok) {
+      const payload = await response.json().catch(() => null) as { statusMessage?: string, message?: string } | null
+      throw new Error(payload?.statusMessage || payload?.message || `Failed to generate image (${response.status})`)
+    }
 
+    const blob = await response.blob()
     const url = URL.createObjectURL(blob)
     const anchor = document.createElement('a')
     anchor.href = url
@@ -123,8 +125,11 @@ async function generateQuestionImage() {
     URL.revokeObjectURL(url)
 
     toast.add({ title: 'Question image downloaded', color: 'success' })
-  } catch {
-    toast.add({ title: 'Failed to generate question image', color: 'error' })
+  } catch (error) {
+    toast.add({
+      title: error instanceof Error ? error.message : 'Failed to generate question image',
+      color: 'error'
+    })
   } finally {
     isGeneratingImage.value = false
   }

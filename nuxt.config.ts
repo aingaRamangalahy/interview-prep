@@ -56,6 +56,14 @@ export default defineNuxtConfig({
 
   nitro: {
     preset: process.env.VERCEL ? 'vercel' : undefined,
+    // Ensure native Resvg bindings for Vercel Linux are traced into the function bundle.
+    externals: {
+      traceInclude: [
+        'node_modules/@resvg/resvg-js/**',
+        'node_modules/@resvg/resvg-js-linux-x64-gnu/**',
+        'node_modules/@resvg/resvg-js-linux-x64-musl/**'
+      ]
+    },
     serverAssets: [
       {
         baseName: 'fonts',
