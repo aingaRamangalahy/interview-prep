@@ -16,7 +16,8 @@ const DEFAULT_STATE: AppState = {
   settings: {
     sessionSize: 5,
     defaultPracticeMode: 'mixed',
-    customSubcategories: ['javascript', 'vue', 'behavioral']
+    customSubcategories: ['javascript', 'vue', 'behavioral'],
+    newPerDay: 5
   },
   mutedQuestionIds: []
 }
@@ -28,7 +29,11 @@ export async function getUserState(userId: string): Promise<AppState> {
     .findOne({ userId })
 
   if (!doc) return { ...DEFAULT_STATE }
-  return { ...DEFAULT_STATE, ...doc.state }
+  return {
+    ...DEFAULT_STATE,
+    ...doc.state,
+    settings: { ...DEFAULT_STATE.settings, ...(doc.state.settings ?? {}) }
+  }
 }
 
 export async function deleteUserState(userId: string): Promise<void> {

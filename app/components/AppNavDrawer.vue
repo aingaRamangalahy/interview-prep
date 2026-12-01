@@ -6,16 +6,12 @@ const { user, isVisitor, isAdmin, signOut } = useAuth()
 
 const links = computed(() => {
   const items = [
+    { label: 'Home', to: '/', icon: 'i-lucide-house' },
     { label: 'Practice', to: '/practice', icon: 'i-lucide-play-circle' },
-    { label: 'Questions', to: '/questions', icon: 'i-lucide-library' }
+    { label: 'Questions', to: '/questions', icon: 'i-lucide-library' },
+    { label: 'Statistics', to: '/statistics', icon: 'i-lucide-bar-chart-3' },
+    { label: 'Settings', to: '/settings', icon: 'i-lucide-settings' }
   ]
-
-  if (!isVisitor.value) {
-    items.push(
-      { label: 'Statistics', to: '/statistics', icon: 'i-lucide-bar-chart-3' },
-      { label: 'Settings', to: '/settings', icon: 'i-lucide-settings' }
-    )
-  }
 
   if (isAdmin.value) {
     items.push({ label: 'Manage Users', to: '/admin/users', icon: 'i-lucide-users' })

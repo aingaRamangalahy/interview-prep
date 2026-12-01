@@ -5,7 +5,19 @@ import { createReviewState, updateStreak } from '~/utils/srs'
 const DEFAULT_SETTINGS: AppSettings = {
   sessionSize: 5,
   defaultPracticeMode: 'mixed',
-  customSubcategories: ['javascript', 'vue', 'behavioral']
+  customSubcategories: ['javascript', 'vue', 'behavioral'],
+  newPerDay: 5
+}
+
+/** Fill in fields added after a state was saved (settings are merged key by key). */
+function withDefaults(partial: Partial<AppState> | null | undefined): AppState {
+  const base = createDefaultState()
+  if (!partial) return base
+  return {
+    ...base,
+    ...partial,
+    settings: { ...base.settings, ...(partial.settings ?? {}) }
+  }
 }
 
 function createDefaultState(): AppState {
@@ -35,14 +47,14 @@ export function useReviewState() {
     const { data: authUser } = await useAsyncData('auth-me', fetchAuthUser, { default: () => null })
 
     if (!authUser.value) {
-      state.value = { ...createDefaultState(), ...(readGuestState() ?? {}) }
+      state.value = withDefaults(readGuestState())
       hydrated.value = true
       return
     }
 
     try {
       const data = await $fetch<AppState>('/api/state')
-      state.value = { ...createDefaultState(), ...data }
+      state.value = withDefaults(data)
     } catch {
       state.value = createDefaultState()
     }
@@ -135,7 +147,7 @@ export function useReviewState() {
 
   async function importState(json: string) {
     const parsed = JSON.parse(json) as AppState
-    state.value = { ...createDefaultState(), ...parsed }
+    state.value = withDefaults(parsed)
     await persistNow()
   }
 

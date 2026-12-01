@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Rating } from '~/types'
 import { DIFFICULTY_COLORS, formatDifficulty, formatSubcategory, SUBCATEGORY_ICONS } from '~/utils/categories'
+import { previewIntervals } from '~/utils/srs'
 
 definePageMeta({
   layout: 'focus'
@@ -28,16 +29,12 @@ const {
 
 const showHint = ref(false)
 const showAnswer = ref(false)
-const sessionSummary = useState<ReturnType<typeof completeSession>>('session-summary', () => null)
+const confirmExit = ref(false)
 
 onMounted(() => {
-  sessionSummary.value = null
-
   if (!activeSession.value) {
     const count = startSession(state.value.settings.defaultPracticeMode)
-    if (count === 0) {
-      router.replace('/practice')
-    }
+    if (count === 0) router.replace('/practice')
   }
 })
 
@@ -46,11 +43,15 @@ watch(currentQuestion, () => {
   showAnswer.value = false
 })
 
-watch(isSessionComplete, (done) => {
-  if (done && activeSession.value === null && !sessionSummary.value) {
-    // handled after rating completes session
-  }
-})
+const intervals = computed(() =>
+  currentQuestion.value ? previewIntervals(state.value.reviews[currentQuestion.value.id]) : undefined
+)
+
+const progressPercent = computed(() =>
+  sessionProgress.value.total === 0
+    ? 0
+    : Math.round((sessionProgress.value.answered / sessionProgress.value.total) * 100)
+)
 
 function revealAnswer() {
   showAnswer.value = true
@@ -60,22 +61,25 @@ function revealHint() {
   if (currentQuestion.value?.hint) showHint.value = true
 }
 
-function handleRate(rating: Rating) {
-  if (!showAnswer.value) return
-  rateCurrentQuestion(rating)
-
-  if (isSessionComplete.value) {
-    sessionSummary.value = completeSession()
-    router.push('/practice/complete')
-  } else {
-    showHint.value = false
-    showAnswer.value = false
-  }
+function finish() {
+  const summary = completeSession()
+  router.push(summary ? '/practice/complete' : '/')
 }
 
-function exitSession() {
-  clearSession()
-  router.push('/')
+function handleRate(rating: Rating) {
+  if (!showAnswer.value || confirmExit.value) return
+  rateCurrentQuestion(rating)
+  if (isSessionComplete.value) finish()
+}
+
+/** Leaving with answers given asks first — and still credits the work done. */
+function requestExit() {
+  if (sessionProgress.value.answered === 0) {
+    clearSession()
+    router.push('/')
+    return
+  }
+  confirmExit.value = true
 }
 
 defineShortcuts({
@@ -83,7 +87,10 @@ defineShortcuts({
     if (!showAnswer.value) revealAnswer()
   },
   'h': revealHint,
-  'escape': exitSession,
+  'escape': () => {
+    if (confirmExit.value) confirmExit.value = false
+    else requestExit()
+  },
   '1': () => handleRate('again'),
   '2': () => handleRate('hard'),
   '3': () => handleRate('good'),
@@ -120,7 +127,7 @@ defineShortcuts({
 
   <div
     v-else
-    class="flex flex-1 flex-col gap-8"
+    class="flex flex-1 flex-col gap-6"
   >
     <div class="space-y-3">
       <div class="flex items-center justify-between text-sm text-muted">
@@ -130,7 +137,7 @@ defineShortcuts({
           variant="ghost"
           size="sm"
           icon="i-lucide-x"
-          @click="exitSession"
+          @click="requestExit"
         >
           Exit
           <UKbd class="ml-1 hidden sm:inline-flex">
@@ -139,10 +146,23 @@ defineShortcuts({
         </UButton>
       </div>
       <UProgress
-        :model-value="Math.round((sessionProgress.current / sessionProgress.total) * 100)"
+        :model-value="progressPercent"
         size="xs"
       />
     </div>
+
+    <UAlert
+      v-if="confirmExit"
+      color="neutral"
+      variant="subtle"
+      icon="i-lucide-door-open"
+      title="End this session?"
+      :description="`Your ${sessionProgress.answered} answered ${sessionProgress.answered === 1 ? 'question counts' : 'questions count'} toward today's streak.`"
+      :actions="[
+        { label: 'End session', color: 'neutral', variant: 'solid', onClick: finish },
+        { label: 'Keep going', color: 'neutral', variant: 'ghost', onClick: () => { confirmExit = false } }
+      ]"
+    />
 
     <div class="space-y-3 rounded-2xl border border-default/80 bg-elevated/35 p-5 sm:p-6">
       <div class="flex flex-wrap items-center gap-2">
@@ -166,70 +186,72 @@ defineShortcuts({
       </h1>
     </div>
 
-    <div class=" flex flex-col gap-4">
-      <UCollapsible
-        v-if="currentQuestion.hint"
-        v-model:open="showHint"
-      >
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-wrap gap-2">
         <UButton
-          color="neutral"
-          variant="soft"
-          :trailing-icon="showHint ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
-        >
-          Show Hint
-          <UKbd class="ml-2 hidden sm:inline-flex">
-            H
-          </UKbd>
-        </UButton>
-
-        <template #content>
-          <UAlert
-            class="mt-3"
-            color="warning"
-            variant="subtle"
-            icon="i-lucide-lightbulb"
-            :description="currentQuestion.hint"
-          />
-        </template>
-      </UCollapsible>
-
-      <UCollapsible v-model:open="showAnswer">
-        <UButton
+          v-if="!showAnswer"
           size="lg"
           icon="i-lucide-eye"
-          :trailing-icon="showAnswer ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+          @click="revealAnswer"
         >
           Reveal Answer
           <UKbd class="ml-2 hidden sm:inline-flex">
             Space
           </UKbd>
         </UButton>
+        <UButton
+          v-if="currentQuestion.hint && !showHint"
+          color="neutral"
+          variant="soft"
+          size="lg"
+          icon="i-lucide-lightbulb"
+          @click="revealHint"
+        >
+          Hint
+          <UKbd class="ml-2 hidden sm:inline-flex">
+            H
+          </UKbd>
+        </UButton>
+      </div>
 
-        <template #content>
-          <UCard class="prose dark:prose-invert mt-3 max-w-none">
-            <MarkdownContent
-              v-if="currentQuestion.answer"
-              :content="currentQuestion.answer"
-            />
-            <p
-              v-else
-              class="text-muted"
-            >
-              No answer content yet.
-            </p>
-          </UCard>
-        </template>
-      </UCollapsible>
+      <UAlert
+        v-if="showHint && currentQuestion.hint"
+        color="warning"
+        variant="subtle"
+        icon="i-lucide-lightbulb"
+        :description="currentQuestion.hint"
+      />
+
+      <UCard
+        v-if="showAnswer"
+        class="prose dark:prose-invert max-w-none"
+      >
+        <MarkdownContent
+          v-if="currentQuestion.answer"
+          :content="currentQuestion.answer"
+        />
+        <p
+          v-else
+          class="text-muted"
+        >
+          No answer content yet.
+        </p>
+      </UCard>
     </div>
 
+    <!-- Pinned so you never have to scroll past a long answer to rate it. -->
     <div
       v-if="showAnswer"
-      class="mt-auto space-y-3"
+      class="sticky bottom-0 -mx-4 mt-auto border-t border-default/80 bg-default/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6"
     >
-      <p class="text-sm text-muted">
+      <p class="mb-2 text-sm text-muted">
         How well did you know this?
       </p>
-      <RatingButtons @rate="handleRate" />
+      <RatingButtons
+        :intervals="intervals"
+        :disabled="confirmExit"
+        @rate="handleRate"
+      />
     </div>
   </div>
 </template>

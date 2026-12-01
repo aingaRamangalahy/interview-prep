@@ -80,8 +80,8 @@ export function useQuestionSeo(question: MaybeRefOrGetter<{
     const difficulty = formatDifficulty(value.difficulty)
     return stripMarkdown(
       value.hint
-        || value.answer
-        || `${topic} interview question (${difficulty}) with a detailed ideal answer.`
+      || value.answer
+      || `${topic} interview question (${difficulty}) with a detailed ideal answer.`
     )
   })
 
@@ -123,8 +123,8 @@ export function useQuestionSeo(question: MaybeRefOrGetter<{
     return [
       defineWebPage({
         '@type': 'FAQPage',
-        name: q.value.title,
-        description: description.value
+        'name': q.value.title,
+        'description': description.value
       }),
       defineQuestion({
         name: q.value.title,

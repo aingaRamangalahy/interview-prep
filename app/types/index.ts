@@ -55,6 +55,14 @@ export interface ReviewState {
   reviewCount: number
   lastReviewedAt: string | null
   mastered: boolean
+  /** Days until the next review, as last scheduled. */
+  intervalDays?: number
+  /** Growth factor for the interval (SM-2 style). */
+  ease?: number
+  /** How many times the question was forgotten ("Again"). */
+  lapses?: number
+  /** Local date of the first review — used for the daily new-question cap. */
+  firstReviewedAt?: string | null
 }
 
 export interface SessionRecord {
@@ -68,6 +76,8 @@ export interface AppSettings {
   sessionSize: number
   defaultPracticeMode: PracticeModePreset
   customSubcategories: Subcategory[]
+  /** Max brand-new questions introduced per day. */
+  newPerDay: number
 }
 
 export interface AppState {
@@ -85,7 +95,17 @@ export interface ActiveSession {
   currentIndex: number
   startedAt: number
   mode: PracticeModePreset
+  /** ratings[i] is the rating given to questionIds[i]. */
   ratings: Rating[]
+}
+
+export interface SessionSummary {
+  questionsCount: number
+  averageConfidence: number
+  durationMinutes: number
+  results: { questionId: string, rating: Rating }[]
+  dueTomorrow: number
+  partial: boolean
 }
 
 export type QuestionStatus = 'new' | 'due' | 'mastered' | 'scheduled'
