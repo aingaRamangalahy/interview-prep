@@ -1,31 +1,63 @@
-import type { ActiveSession, PracticeModePreset, Question, Rating } from '~/types'
+import type { ActiveSession, PracticeModePreset, Question, Rating, SessionSummary, Subcategory } from '~/types'
 import {
+  addDays,
   applyRating,
   averageConfidence,
+  countDue,
+  countDueOn,
   filterQuestionsByMode,
-  selectSessionQuestions
+  newIntroducedToday,
+  selectSessionQuestions,
+  todayISO
 } from '~/utils/srs'
+
+export interface StartSessionOptions {
+  /** Fill the session with not-yet-due questions when nothing else is left. */
+  includeExtra?: boolean
+  /** Practice these topics once, without changing saved settings. */
+  subcategories?: Subcategory[]
+  /** Practice exactly these questions (e.g. "review the ones I missed"). */
+  questionIds?: string[]
+}
 
 export function usePracticeSession() {
   const { questions } = useQuestions()
   const { state, ensureReview, recordSession } = useReviewState()
 
   const activeSession = useState<ActiveSession | null>('active-session', () => null)
+  const sessionSummary = useState<SessionSummary | null>('session-summary', () => null)
 
-  function startSession(mode: PracticeModePreset, includeExtra = false) {
-    const filtered = filterQuestionsByMode(
+  function poolForMode(mode: PracticeModePreset, subcategories?: Subcategory[]) {
+    return filterQuestionsByMode(
       questions.value ?? [],
       mode,
       state.value.settings,
-      state.value.mutedQuestionIds
+      state.value.mutedQuestionIds,
+      { subcategories }
     )
+  }
 
-    const selected = selectSessionQuestions(
-      filtered,
+  function remainingNewToday() {
+    return Math.max(0, state.value.settings.newPerDay - newIntroducedToday(state.value.reviews))
+  }
+
+  function selectForMode(mode: PracticeModePreset, options: StartSessionOptions = {}): Question[] {
+    if (options.questionIds?.length) {
+      const byId = new Map((questions.value ?? []).map(q => [q.id, q]))
+      return options.questionIds.map(id => byId.get(id)).filter(Boolean) as Question[]
+    }
+
+    return selectSessionQuestions(
+      poolForMode(mode, options.subcategories),
       state.value.reviews,
       state.value.settings.sessionSize,
-      includeExtra
+      { includeExtra: options.includeExtra, newLimit: remainingNewToday() }
     )
+  }
+
+  function startSession(mode: PracticeModePreset, options: StartSessionOptions = {}) {
+    const selected = selectForMode(mode, options)
+    sessionSummary.value = null
 
     activeSession.value = {
       questionIds: selected.map(q => q.id),
@@ -56,13 +88,16 @@ export function usePracticeSession() {
     return activeSession.value.currentIndex >= activeSession.value.questionIds.length
   })
 
+  /** `answered` drives the progress bar so it starts at 0%, not at 1/N. */
   const sessionProgress = computed(() => {
     if (!activeSession.value || activeSession.value.questionIds.length === 0) {
-      return { current: 0, total: 0 }
+      return { current: 0, total: 0, answered: 0 }
     }
+    const total = activeSession.value.questionIds.length
     return {
-      current: Math.min(activeSession.value.currentIndex + 1, activeSession.value.questionIds.length),
-      total: activeSession.value.questionIds.length
+      current: Math.min(activeSession.value.currentIndex + 1, total),
+      total,
+      answered: activeSession.value.ratings.length
     }
   })
 
@@ -75,29 +110,36 @@ export function usePracticeSession() {
     activeSession.value.currentIndex += 1
   }
 
-  function completeSession() {
-    if (!activeSession.value) return null
+  /**
+   * Ends the session. Partial sessions still count toward the streak —
+   * the ratings were already saved, so the work should be credited.
+   */
+  function completeSession(): SessionSummary | null {
+    const session = activeSession.value
+    if (!session) return null
 
-    const durationMinutes = Math.max(
-      1,
-      Math.round((Date.now() - activeSession.value.startedAt) / 60000)
-    )
-    const ratings = [...activeSession.value.ratings]
-    const summary = {
+    const ratings = [...session.ratings]
+    activeSession.value = null
+    if (ratings.length === 0) return null
+
+    const durationMinutes = Math.max(1, Math.round((Date.now() - session.startedAt) / 60000))
+    const summary: SessionSummary = {
       questionsCount: ratings.length,
       averageConfidence: averageConfidence(ratings),
       durationMinutes,
-      ratings
+      results: ratings.map((rating, index) => ({ questionId: session.questionIds[index]!, rating })),
+      dueTomorrow: countDueOn(questions.value ?? [], state.value.reviews, addDays(todayISO(), 1)),
+      partial: ratings.length < session.questionIds.length
     }
 
     recordSession({
-      date: new Date().toISOString().slice(0, 10),
+      date: todayISO(),
       questionsCount: summary.questionsCount,
       averageConfidence: summary.averageConfidence,
       durationMinutes: summary.durationMinutes
     })
 
-    activeSession.value = null
+    sessionSummary.value = summary
     return summary
   }
 
@@ -105,32 +147,23 @@ export function usePracticeSession() {
     activeSession.value = null
   }
 
+  /** Size of the session that "Start" would create right now. */
+  function sessionCountForMode(mode: PracticeModePreset, subcategories?: Subcategory[]) {
+    return selectForMode(mode, { subcategories }).length
+  }
+
+  /** Real number of reviews due today (not capped by session size). */
   function dueCountForMode(mode: PracticeModePreset) {
-    const filtered = filterQuestionsByMode(
-      questions.value ?? [],
-      mode,
-      state.value.settings,
-      state.value.mutedQuestionIds
-    )
-    return selectSessionQuestions(
-      filtered,
-      state.value.reviews,
-      state.value.settings.sessionSize,
-      false
-    ).length
+    return countDue(poolForMode(mode), state.value.reviews)
   }
 
   function availableCountForMode(mode: PracticeModePreset) {
-    return filterQuestionsByMode(
-      questions.value ?? [],
-      mode,
-      state.value.settings,
-      state.value.mutedQuestionIds
-    ).length
+    return poolForMode(mode).length
   }
 
   return {
     activeSession,
+    sessionSummary,
     sessionQuestions,
     currentQuestion,
     isSessionComplete,
@@ -139,7 +172,9 @@ export function usePracticeSession() {
     rateCurrentQuestion,
     completeSession,
     clearSession,
+    sessionCountForMode,
     dueCountForMode,
-    availableCountForMode
+    availableCountForMode,
+    remainingNewToday
   }
 }

@@ -14,14 +14,21 @@ export const RATING_LABELS: Record<Rating, { label: string, description: string,
   again: { label: 'Again', description: 'I didn\'t know.', emoji: '🔴' }
 }
 
+/** Local calendar date (not UTC) so late-night sessions count for the right day. */
+function toLocalISO(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
 export function todayISO(): string {
-  return new Date().toISOString().slice(0, 10)
+  return toLocalISO(new Date())
 }
 
 export function addDays(dateISO: string, days: number): string {
-  const date = new Date(`${dateISO}T12:00:00`)
+  const [year, month, day] = dateISO.split('-').map(Number)
+  const date = new Date(year!, (month ?? 1) - 1, day ?? 1, 12)
   date.setDate(date.getDate() + days)
-  return date.toISOString().slice(0, 10)
+  return toLocalISO(date)
 }
 
 export function scheduleNextReview(rating: Rating, fromDate = todayISO()): string {

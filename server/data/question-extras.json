@@ -1,0 +1,1474 @@
+{
+  "angular/dependency-injection": {
+    "keyPoints": [
+      "Classes declare dependencies; Angular creates and provides them",
+      "Injectors are hierarchical: root, environment, element/component",
+      "providedIn: 'root' gives a tree-shakable singleton",
+      "inject() function or constructor parameters",
+      "Makes code testable: swap providers with mocks"
+    ],
+    "followUps": [
+      {
+        "question": "What happens if you provide the same service in a component's providers array?",
+        "answer": "That component (and its children) get a new instance, separate from the root singleton. The element injector is checked before the root injector."
+      }
+    ]
+  },
+  "behavioral/tell-me-about-yourself": {
+    "keyPoints": [
+      "Present: current role and what you work on",
+      "Past: one or two experiences that shaped you",
+      "A concrete achievement with a result or number",
+      "Future: why this role is the logical next step",
+      "Kept under two minutes"
+    ],
+    "followUps": [
+      {
+        "question": "What are you most proud of in your current role?",
+        "answer": "Pick one STAR story with a measurable result, ideally one that matches what this team needs."
+      }
+    ]
+  },
+  "career/why-this-role": {
+    "keyPoints": [
+      "Something specific about the company or product",
+      "How your skills match the role's needs",
+      "What you want to learn or grow into",
+      "Positive framing (moving toward, not running from)"
+    ],
+    "followUps": [
+      {
+        "question": "Why are you leaving your current job?",
+        "answer": "Stay positive and forward-looking: the growth, scope or domain this role offers that your current one cannot. Never criticise your current employer."
+      }
+    ]
+  },
+  "communication/explain-api": {
+    "keyPoints": [
+      "Uses an everyday analogy (waiter, menu, plug socket)",
+      "A contract: request in, response out",
+      "Hides internal complexity",
+      "Connects to business value (integrations, speed, reuse)",
+      "No unexplained jargon"
+    ],
+    "followUps": [
+      {
+        "question": "How would you explain why an API change broke a partner integration?",
+        "answer": "The API is a promise. Changing what we send or expect breaks the partner's side, like changing a menu without telling the waiter. That's why we version APIs and announce changes."
+      }
+    ]
+  },
+  "javascript/lexical-scoping": {
+    "keyPoints": [
+      "Scope is decided by where code is written",
+      "Inner functions can read outer variables (scope chain)",
+      "Dynamic scoping resolves by the call stack instead",
+      "JavaScript is lexically scoped; this is the exception (dynamic)",
+      "Lexical scoping is what makes closures possible"
+    ],
+    "followUps": [
+      {
+        "question": "Arrow functions and this: lexical or dynamic?",
+        "answer": "Lexical. Arrow functions have no own this; they capture the this of the enclosing scope at definition time."
+      }
+    ]
+  },
+  "javascript/prototype-chain": {
+    "keyPoints": [
+      "Objects link to another object via [[Prototype]]",
+      "Property lookup walks the chain until null",
+      "Methods are shared on the prototype, not copied",
+      "Object.create(proto) sets the prototype directly",
+      "Chain ends at Object.prototype, then null"
+    ],
+    "followUps": [
+      {
+        "question": "What does hasOwnProperty tell you that the in operator does not?",
+        "answer": "hasOwnProperty is true only for properties on the object itself; in also returns true for properties found anywhere on the prototype chain."
+      }
+    ]
+  },
+  "javascript/event-loop": {
+    "keyPoints": [
+      "JavaScript runs on a single call stack",
+      "Async work is handled by the host (Web APIs / libuv)",
+      "Promise callbacks are queued as microtasks",
+      "All microtasks drain before the next macrotask",
+      "So a resolved Promise runs before setTimeout 0"
+    ],
+    "followUps": [
+      {
+        "question": "Can microtasks starve rendering?",
+        "answer": "Yes. The microtask queue is drained completely, including microtasks added while draining, so an endless chain of microtasks blocks rendering and macrotasks."
+      },
+      {
+        "question": "Where does rendering happen in the loop?",
+        "answer": "After the microtask queue is empty, the browser may run a render step (requestAnimationFrame, style, layout, paint) before taking the next macrotask."
+      }
+    ]
+  },
+  "javascript/classes-vs-prototypes": {
+    "keyPoints": [
+      "class is syntactic sugar over prototypes",
+      "Methods live on Constructor.prototype",
+      "extends sets up the prototype chain",
+      "super calls the parent constructor or method",
+      "Differences: not hoisted (TDZ), strict mode, must use new"
+    ],
+    "followUps": [
+      {
+        "question": "What do private fields (#x) add that closures didn't?",
+        "answer": "Real language-level privacy per instance, with methods still shared on the prototype, instead of creating closures in the constructor for every instance."
+      }
+    ]
+  },
+  "javascript/arrow-functions-vs-regular": {
+    "keyPoints": [
+      "No own this: lexical this",
+      "No arguments object (use rest parameters)",
+      "Cannot be used with new (no prototype)",
+      "Concise syntax with implicit return",
+      "Bad choice for object methods that need this"
+    ],
+    "followUps": [
+      {
+        "question": "Why can an arrow function be a problem as an event handler?",
+        "answer": "Inside it, this is not the element that received the event; it is the enclosing this. Use event.currentTarget instead."
+      }
+    ]
+  },
+  "javascript/async-await": {
+    "keyPoints": [
+      "Syntax over Promises (async returns a Promise)",
+      "await pauses the function, not the thread",
+      "The rest of the function resumes as a microtask",
+      "Errors are handled with try/catch",
+      "Sequential awaits vs Promise.all for parallel work"
+    ],
+    "followUps": [
+      {
+        "question": "What is wrong with await inside a forEach?",
+        "answer": "forEach ignores the returned Promises, so nothing waits. Use for...of for sequential work or Promise.all with map for parallel work."
+      }
+    ]
+  },
+  "javascript/this-keyword": {
+    "keyPoints": [
+      "Decided by how the function is called",
+      "Method call: the object before the dot",
+      "Plain call: undefined in strict mode (global otherwise)",
+      "new binds this to the new object",
+      "call/apply/bind set it explicitly; arrows inherit it"
+    ],
+    "followUps": [
+      {
+        "question": "Why does passing obj.method as a callback lose this?",
+        "answer": "The callback is later called as a plain function, not as obj.method(), so this is no longer obj. Fix with bind or an arrow wrapper."
+      }
+    ]
+  },
+  "javascript/event-loop-output": {
+    "keyPoints": [
+      "Synchronous code runs first",
+      "Then all microtasks (Promise callbacks)",
+      "Then macrotasks (setTimeout)",
+      "Explains the order, not only the result"
+    ],
+    "followUps": [
+      {
+        "question": "Where does code after await go in the order?",
+        "answer": "Into the microtask queue, so it runs after the current synchronous code and before any setTimeout callbacks."
+      }
+    ]
+  },
+  "javascript/promises": {
+    "keyPoints": [
+      "An object representing a future value",
+      "States: pending, fulfilled, rejected",
+      "Settled once, never changes again",
+      "then/catch/finally chain and return new Promises",
+      "Callbacks always run asynchronously (microtasks)"
+    ],
+    "followUps": [
+      {
+        "question": "What happens if you return a value from inside .then?",
+        "answer": "The next Promise in the chain is fulfilled with that value. Returning a Promise makes the chain wait for it."
+      }
+    ]
+  },
+  "javascript/weakmap-weakset": {
+    "keyPoints": [
+      "Keys must be objects",
+      "Keys are held weakly: garbage collection can remove them",
+      "Not iterable, no size",
+      "Use case: private data or caches tied to object lifetime",
+      "Map keeps keys alive (possible memory leak)"
+    ],
+    "followUps": [
+      {
+        "question": "Why can't you iterate a WeakMap?",
+        "answer": "Its contents depend on garbage collection timing, so iteration would be non-deterministic."
+      }
+    ]
+  },
+  "javascript/closures": {
+    "keyPoints": [
+      "A function plus the variables of its outer scope",
+      "Inner function keeps access after the outer one returns",
+      "Variables are captured by reference, not copied",
+      "Use cases: private state, factories, memoization",
+      "Risk: keeping large objects alive in memory"
+    ],
+    "followUps": [
+      {
+        "question": "Why does var in a for loop with setTimeout print the same number?",
+        "answer": "var creates one binding for the whole function, so every closure sees the final value. let creates a new binding per iteration."
+      }
+    ]
+  },
+  "javascript/generators": {
+    "keyPoints": [
+      "function* returns an iterator",
+      "yield pauses and returns a value",
+      "next() resumes; can pass a value in",
+      "Lazy: values produced on demand",
+      "Use cases: infinite sequences, custom iterables"
+    ],
+    "followUps": [
+      {
+        "question": "How do generators relate to async/await?",
+        "answer": "async/await is conceptually a generator that yields Promises and is resumed by a runner when they settle; libraries like co did this before async existed."
+      }
+    ]
+  },
+  "javascript/higher-order-functions": {
+    "keyPoints": [
+      "Takes a function as argument or returns one",
+      "Possible because functions are first-class values",
+      "Examples: map, filter, reduce",
+      "Enables composition and reuse",
+      "Returning functions relies on closures"
+    ],
+    "followUps": [
+      {
+        "question": "Implement a simple debounce. Is it a higher-order function?",
+        "answer": "Yes: it takes a function and returns a new one that clears and restarts a timer on each call, calling the original only after the delay passes quietly."
+      }
+    ]
+  },
+  "javascript/microtasks-vs-macrotasks": {
+    "keyPoints": [
+      "Microtasks: Promise callbacks, queueMicrotask, MutationObserver",
+      "Macrotasks: setTimeout, setInterval, I/O, events",
+      "One macrotask per loop turn",
+      "Microtask queue drains completely after each task",
+      "Microtasks always run before the next macrotask"
+    ],
+    "followUps": [
+      {
+        "question": "Where do requestAnimationFrame callbacks run?",
+        "answer": "In the rendering step, before paint. They are neither microtasks nor regular macrotasks."
+      }
+    ]
+  },
+  "javascript/pure-functions": {
+    "keyPoints": [
+      "Same input always gives the same output",
+      "No side effects (no mutation, I/O, globals)",
+      "Easy to test and reason about",
+      "Safe to memoize and parallelise",
+      "Example: reducers, computed values"
+    ],
+    "followUps": [
+      {
+        "question": "Is a function that calls Date.now() pure?",
+        "answer": "No, its output depends on hidden external state. Pass the time in as a parameter to make it pure."
+      }
+    ]
+  },
+  "javascript/iife": {
+    "keyPoints": [
+      "A function that runs immediately after being defined",
+      "Creates a private scope",
+      "Avoided polluting the global scope",
+      "Basis of the module pattern before ES modules",
+      "Today: modules and block scope replace it"
+    ],
+    "followUps": [
+      {
+        "question": "When might you still use an IIFE today?",
+        "answer": "For top-level async code where top-level await isn't available: (async () => { ... })()."
+      }
+    ]
+  },
+  "javascript/currying": {
+    "keyPoints": [
+      "Turns f(a, b, c) into f(a)(b)(c)",
+      "Each call returns a function waiting for the next argument",
+      "Enables partial application",
+      "Useful for reusable, configured functions",
+      "Built on closures"
+    ],
+    "followUps": [
+      {
+        "question": "Currying vs partial application?",
+        "answer": "Currying always takes one argument at a time. Partial application fixes some arguments and returns a function for the rest, in any number."
+      }
+    ]
+  },
+  "javascript/event-delegation": {
+    "keyPoints": [
+      "One listener on a parent instead of many children",
+      "Relies on event bubbling",
+      "Find the target with event.target.closest()",
+      "Works for elements added later",
+      "Fewer listeners: less memory"
+    ],
+    "followUps": [
+      {
+        "question": "Which events don't bubble, and how do you delegate them?",
+        "answer": "focus and blur don't bubble. Use focusin/focusout, or listen in the capture phase."
+      }
+    ]
+  },
+  "javascript/hoisting": {
+    "keyPoints": [
+      "Declarations are processed before code runs",
+      "var is hoisted and initialised to undefined",
+      "let/const are hoisted but in the TDZ",
+      "Function declarations are fully hoisted",
+      "Function expressions follow their variable's rules"
+    ],
+    "followUps": [
+      {
+        "question": "What does typeof return for a let variable in its TDZ?",
+        "answer": "It throws a ReferenceError. typeof is only safe for variables that were never declared."
+      }
+    ]
+  },
+  "javascript/memoization": {
+    "keyPoints": [
+      "Cache results by input",
+      "Closure keeps the cache private",
+      "Only safe for pure functions",
+      "Trade memory for speed",
+      "Cache key choice matters (objects, multiple args)"
+    ],
+    "followUps": [
+      {
+        "question": "How would you stop a memo cache from growing forever?",
+        "answer": "Use an LRU with a size limit, a TTL, or a WeakMap when keys are objects."
+      }
+    ]
+  },
+  "javascript/call-stack": {
+    "keyPoints": [
+      "LIFO stack of execution contexts",
+      "Each call pushes a frame; return pops it",
+      "Too deep recursion: stack overflow",
+      "Event loop only takes new tasks when the stack is empty",
+      "Long synchronous work blocks everything"
+    ],
+    "followUps": [
+      {
+        "question": "How do you keep a long computation from freezing the UI?",
+        "answer": "Split it into chunks scheduled with setTimeout or scheduler APIs, or move it to a Web Worker."
+      }
+    ]
+  },
+  "javascript/promise-static-methods": {
+    "keyPoints": [
+      "all: waits for all, rejects on the first failure",
+      "allSettled: waits for all, never rejects, gives status per item",
+      "race: settles with the first to settle",
+      "any: first to fulfil, rejects only if all fail",
+      "Choose by how you want to handle partial failure"
+    ],
+    "followUps": [
+      {
+        "question": "How would you add a timeout to a fetch with these?",
+        "answer": "Promise.race between the fetch and a Promise that rejects after N ms (or use AbortSignal.timeout to actually cancel the request)."
+      }
+    ]
+  },
+  "javascript/proto-vs-prototype": {
+    "keyPoints": [
+      ".prototype is a property of constructor functions",
+      "It becomes the [[Prototype]] of objects created with new",
+      "__proto__ is a legacy accessor for [[Prototype]]",
+      "Object.getPrototypeOf is the standard way",
+      "Object.setPrototypeOf exists but is slow"
+    ],
+    "followUps": [
+      {
+        "question": "What is Object.create(null) used for?",
+        "answer": "An object with no prototype at all: a clean dictionary without inherited keys like toString."
+      }
+    ]
+  },
+  "javascript/call-apply-bind": {
+    "keyPoints": [
+      "All set this explicitly",
+      "call: arguments one by one, runs now",
+      "apply: arguments as an array, runs now",
+      "bind: returns a new function, runs later",
+      "Bound functions can't be re-bound"
+    ],
+    "followUps": [
+      {
+        "question": "Does bind work on arrow functions?",
+        "answer": "It returns a function, but this cannot change: arrow functions always use their lexical this. Only the preset arguments apply."
+      }
+    ]
+  },
+  "javascript/shallow-vs-deep-copy": {
+    "keyPoints": [
+      "Shallow copy duplicates top-level only",
+      "Nested objects are still shared",
+      "Spread and Object.assign are shallow",
+      "structuredClone makes deep copies",
+      "JSON round-trip loses dates, functions, undefined"
+    ],
+    "followUps": [
+      {
+        "question": "What can structuredClone not copy?",
+        "answer": "Functions, DOM nodes, and class prototypes (class instances come back as plain objects)."
+      }
+    ]
+  },
+  "javascript/execution-context": {
+    "keyPoints": [
+      "Environment in which code runs (global, function)",
+      "Creation phase: scope, hoisting, this",
+      "Execution phase: runs code line by line",
+      "Holds variable environment and outer reference",
+      "Contexts are pushed on the call stack"
+    ],
+    "followUps": [
+      {
+        "question": "How does the creation phase explain hoisting?",
+        "answer": "Declarations are registered in memory before execution starts, so they exist (as undefined, TDZ, or full functions) before their line runs."
+      }
+    ]
+  },
+  "javascript/temporal-dead-zone": {
+    "keyPoints": [
+      "Time between scope start and the let/const declaration",
+      "Accessing the variable throws ReferenceError",
+      "let/const/class are hoisted but uninitialised",
+      "Catches use-before-declare bugs",
+      "Applies to default parameters too"
+    ],
+    "followUps": [
+      {
+        "question": "Is the TDZ about position in code or about time?",
+        "answer": "Time. A function declared above can read the variable if it is called after the declaration line has run."
+      }
+    ]
+  },
+  "node/nexttick-vs-setimmediate": {
+    "keyPoints": [
+      "nextTick runs before any other queued work",
+      "nextTick queue runs before Promise microtasks",
+      "setImmediate runs in the check phase of the loop",
+      "Recursive nextTick can starve I/O",
+      "Prefer setImmediate or queueMicrotask"
+    ],
+    "followUps": [
+      {
+        "question": "setTimeout 0 vs setImmediate: which runs first?",
+        "answer": "From the main module it is non-deterministic. Inside an I/O callback, setImmediate always runs first."
+      }
+    ]
+  },
+  "problem-solving/linked-list-cycle": {
+    "keyPoints": [
+      "Floyd's tortoise and hare: slow and fast pointers",
+      "They meet if and only if there is a cycle",
+      "O(n) time, O(1) space",
+      "Alternative: a Set of visited nodes, O(n) space",
+      "Handles empty and single-node lists"
+    ],
+    "followUps": [
+      {
+        "question": "How do you find where the cycle starts?",
+        "answer": "After the pointers meet, move one to the head; advance both one step at a time. They meet at the cycle start."
+      }
+    ]
+  },
+  "typescript/interface-vs-type": {
+    "keyPoints": [
+      "Both describe object shapes",
+      "Interfaces can be merged (declaration merging)",
+      "Types can express unions, tuples, mapped and conditional types",
+      "Interfaces extend; types use intersections",
+      "Team convention matters more than the choice"
+    ],
+    "followUps": [
+      {
+        "question": "When is declaration merging useful?",
+        "answer": "To augment third-party types, for example adding fields to Window or to a library's module declarations."
+      }
+    ]
+  },
+  "explain-the-vue-component-lifecycle-hooks-in-the-composition-api": {
+    "keyPoints": [
+      "setup runs first (replaces beforeCreate/created)",
+      "onBeforeMount / onMounted: DOM available after mount",
+      "onBeforeUpdate / onUpdated after reactive changes",
+      "onBeforeUnmount / onUnmounted for cleanup",
+      "Must be called synchronously in setup"
+    ],
+    "followUps": [
+      {
+        "question": "Which hooks run during SSR?",
+        "answer": "Only setup. onMounted and onUpdated never run on the server, so browser-only code belongs there."
+      }
+    ]
+  },
+  "how-do-composables-differ-from-mixins": {
+    "keyPoints": [
+      "Mixins merge options implicitly: unclear source",
+      "Mixins risk name collisions",
+      "Composables return explicit values you destructure",
+      "Composables can take parameters",
+      "Better TypeScript inference"
+    ],
+    "followUps": [
+      {
+        "question": "How do two composables share state?",
+        "answer": "Declare the state outside the function (module scope) for a global singleton, or use provide/inject or Pinia for scoped sharing."
+      }
+    ]
+  },
+  "how-do-you-access-a-dom-element-or-child-component-instance-directly-with-template-refs": {
+    "keyPoints": [
+      "ref attribute in the template",
+      "useTemplateRef() or a matching ref() in script setup",
+      "Value is null until mounted",
+      "Child components expose only what defineExpose allows",
+      "Refs inside v-for become arrays"
+    ],
+    "followUps": [
+      {
+        "question": "Why is a template ref null in setup?",
+        "answer": "The DOM isn't created yet. Access it in onMounted or after nextTick."
+      }
+    ]
+  },
+  "how-do-you-conditionally-style-elements-based-on-component-state": {
+    "keyPoints": [
+      ":class with object or array syntax",
+      ":style for inline dynamic values",
+      "Computed properties for complex class logic",
+      "v-bind() in CSS for reactive CSS values",
+      "Merges with static class attribute"
+    ],
+    "followUps": [
+      {
+        "question": "What does v-bind() inside <style> compile to?",
+        "answer": "A CSS custom property set on the component's root element and updated reactively."
+      }
+    ]
+  },
+  "how-do-you-create-a-plugin-in-vue-3": {
+    "keyPoints": [
+      "An object with install(app, options) or a function",
+      "Registered with app.use()",
+      "Can add components, directives, provide values",
+      "app.provide preferred over globalProperties",
+      "Options let users configure it"
+    ],
+    "followUps": [
+      {
+        "question": "How do components consume a plugin's service in script setup?",
+        "answer": "The plugin calls app.provide(key, service); components call inject(key), ideally wrapped in a composable with a typed InjectionKey."
+      }
+    ]
+  },
+  "how-do-you-create-and-use-a-custom-directive-in-vue-3": {
+    "keyPoints": [
+      "Object with hooks: mounted, updated, unmounted...",
+      "Hooks receive el and binding (value, arg, modifiers)",
+      "In script setup: a vNameDirective variable",
+      "Global with app.directive",
+      "Use for low-level DOM access only"
+    ],
+    "followUps": [
+      {
+        "question": "Directive vs composable: when do you pick a directive?",
+        "answer": "When the logic is about direct DOM manipulation of one element (focus, click-outside, intersection). Stateful logic belongs in composables."
+      }
+    ]
+  },
+  "how-do-you-create-asynchronous-components-in-vue-3": {
+    "keyPoints": [
+      "defineAsyncComponent(() => import(...))",
+      "Code is split into a separate chunk",
+      "Options: loadingComponent, errorComponent, delay, timeout",
+      "Works with Suspense",
+      "Use for heavy or rarely shown components"
+    ],
+    "followUps": [
+      {
+        "question": "How does Nuxt make this easier?",
+        "answer": "Prefixing a component with Lazy (e.g. <LazyChart />) makes Nuxt load it asynchronously automatically."
+      }
+    ]
+  },
+  "how-do-you-define-and-use-a-pinia-store-with-the-composition-api-syntax": {
+    "keyPoints": [
+      "defineStore with a setup function",
+      "ref = state, computed = getters, functions = actions",
+      "Return everything that should be exposed",
+      "storeToRefs to destructure with reactivity",
+      "Call useStore() inside setup or after Pinia is installed"
+    ],
+    "followUps": [
+      {
+        "question": "Why does destructuring a store directly break reactivity?",
+        "answer": "The store is a reactive object; destructuring copies current values. storeToRefs turns state and getters into refs."
+      }
+    ]
+  },
+  "how-do-you-emit-custom-events-from-a-child-to-a-parent-component": {
+    "keyPoints": [
+      "defineEmits declares events",
+      "emit('name', payload) in the child",
+      "Parent listens with @name",
+      "Typed emits with TypeScript",
+      "Data flows down by props, up by events"
+    ],
+    "followUps": [
+      {
+        "question": "Do component events bubble like DOM events?",
+        "answer": "No. They only reach the direct parent. For deeper communication use provide/inject or a store."
+      }
+    ]
+  },
+  "how-do-you-handle-dynamic-route-parameters-in-vue-router": {
+    "keyPoints": [
+      "Define params with :id in the path",
+      "Read with useRoute().params",
+      "Same component is reused when only params change",
+      "Watch the param (or use a key) to reload data",
+      "props: true passes params as props"
+    ],
+    "followUps": [
+      {
+        "question": "Your page shows stale data when moving from /user/1 to /user/2. Why?",
+        "answer": "The component instance is reused, so setup doesn't run again. Watch route.params.id or use onBeforeRouteUpdate."
+      }
+    ]
+  },
+  "how-do-you-handle-forms-and-validate-user-input-in-vue": {
+    "keyPoints": [
+      "v-model binds inputs to reactive state",
+      "Modifiers: .trim, .number, .lazy",
+      "Validation in computed or on submit",
+      "Libraries: VeeValidate, Zod / Valibot schemas",
+      "Always validate on the server too"
+    ],
+    "followUps": [
+      {
+        "question": "When should validation messages appear?",
+        "answer": "After the user leaves a field (blur) or submits, not on every keystroke from the start; then update live as they fix it."
+      }
+    ]
+  },
+  "how-do-you-properly-type-a-ref-in-typescript-especially-for-complex-or-nullable-values": {
+    "keyPoints": [
+      "Inference works for simple initial values",
+      "Generic ref<User | null>(null) for nullable",
+      "Ref<T> type for function parameters",
+      "Template refs: useTemplateRef or ref<HTMLElement | null>",
+      "Component refs: InstanceType<typeof Comp>"
+    ],
+    "followUps": [
+      {
+        "question": "What does ref<number>() without an argument infer?",
+        "answer": "Ref<number | undefined>, because no initial value was given."
+      }
+    ]
+  },
+  "how-do-you-set-up-navigation-guards-in-vue-router": {
+    "keyPoints": [
+      "Global: router.beforeEach",
+      "Per-route: beforeEnter",
+      "In-component: onBeforeRouteLeave / Update",
+      "Return false, a route, or nothing to allow",
+      "Common use: auth checks, unsaved changes"
+    ],
+    "followUps": [
+      {
+        "question": "Is a router guard enough to protect private data?",
+        "answer": "No. Guards are client-side UX; the API must check authorization on every request."
+      }
+    ]
+  },
+  "how-do-you-type-props-and-emits-in-a-typescript-based-script-setup-component": {
+    "keyPoints": [
+      "defineProps<{ ... }>() type-based declaration",
+      "Defaults with destructuring (Vue 3.5) or withDefaults",
+      "defineEmits<{ change: [id: number] }>()",
+      "Compile-time type checking in templates",
+      "Imported types are supported"
+    ],
+    "followUps": [
+      {
+        "question": "How do you give an array prop a default?",
+        "answer": "With props destructure: const { items = [] } = defineProps<...>(); with withDefaults use a factory function: items: () => []."
+      }
+    ]
+  },
+  "how-does-vue-3-handle-multiple-root-nodes-fragments-and-what-are-the-implications-for-attribute-inheritance": {
+    "keyPoints": [
+      "Components can have several root nodes",
+      "Fallthrough attributes have no automatic target",
+      "Vue warns unless you bind $attrs explicitly",
+      "v-bind=\"$attrs\" on the chosen element",
+      "inheritAttrs: false to control it"
+    ],
+    "followUps": [
+      {
+        "question": "How do you access $attrs in script setup?",
+        "answer": "With useAttrs(). It is not reactive for destructuring; read properties when needed."
+      }
+    ]
+  },
+  "how-does-vue-3-improve-typescript-support-compared-to-vue-2": {
+    "keyPoints": [
+      "Rewritten in TypeScript",
+      "Composition API is inference-friendly",
+      "Type-based defineProps / defineEmits",
+      "Volar / vue-tsc type-check templates",
+      "Generic components"
+    ],
+    "followUps": [
+      {
+        "question": "How do you type-check .vue files in CI?",
+        "answer": "Run vue-tsc --noEmit (or nuxi typecheck in Nuxt); plain tsc doesn't understand .vue files."
+      }
+    ]
+  },
+  "how-does-vue-3s-reactivity-system-work-under-the-hood": {
+    "keyPoints": [
+      "Proxies intercept get and set",
+      "get tracks the running effect as a dependency",
+      "set triggers the effects that depend on that key",
+      "refs use getter/setter on .value",
+      "Updates are batched and flushed asynchronously"
+    ],
+    "followUps": [
+      {
+        "question": "Why does destructuring a reactive object lose reactivity?",
+        "answer": "Destructuring reads the values once; the new variables are plain values, not going through the proxy. Use toRefs."
+      }
+    ]
+  },
+  "how-does-error-handling-work-in-vue-what-is-onerrorcaptured": {
+    "keyPoints": [
+      "onErrorCaptured catches errors from descendants",
+      "Returning false stops propagation",
+      "app.config.errorHandler is the global fallback",
+      "Covers render, lifecycle, watchers, event handlers",
+      "Use to build error boundaries"
+    ],
+    "followUps": [
+      {
+        "question": "Does onErrorCaptured catch errors in a setTimeout callback?",
+        "answer": "No, only errors inside Vue-managed code. Errors in your own async callbacks need their own handling."
+      }
+    ]
+  },
+  "how-would-you-migrate-a-large-vue-2-application-with-vuex-and-vue-router-3-to-vue-3": {
+    "keyPoints": [
+      "Audit breaking changes and dependencies first",
+      "Use the migration build (@vue/compat) to go step by step",
+      "Upgrade Vue Router 4 and Vuex 4 or move to Pinia",
+      "Replace filters, event bus, $listeners",
+      "Strong test coverage before and during"
+    ],
+    "followUps": [
+      {
+        "question": "How do you keep shipping features during the migration?",
+        "answer": "Migrate incrementally behind the compat build, keep main deployable, and convert module by module with tests guarding each step."
+      }
+    ]
+  },
+  "how-would-you-test-a-vue-component-what-tools-are-commonly-used": {
+    "keyPoints": [
+      "Vitest as the test runner",
+      "Vue Test Utils or Testing Library to mount",
+      "Test behaviour through the public interface",
+      "Mock network and stores",
+      "Playwright / Cypress for end-to-end"
+    ],
+    "followUps": [
+      {
+        "question": "What makes a component test brittle?",
+        "answer": "Asserting on internals (private state, CSS classes, snapshot noise). Query by role and text, and assert on what the user sees."
+      }
+    ]
+  },
+  "what-are-transition-and-transitiongroup-used-for": {
+    "keyPoints": [
+      "Animate elements entering and leaving",
+      "Transition wraps a single element or component",
+      "Applies enter/leave CSS classes in sequence",
+      "TransitionGroup animates lists (needs keys)",
+      "JavaScript hooks for custom animations"
+    ],
+    "followUps": [
+      {
+        "question": "What does the move class do in TransitionGroup?",
+        "answer": "It animates items changing position (FLIP technique) when the list is reordered."
+      }
+    ]
+  },
+  "what-are-vue-directives-name-some-commonly-used-built-in-ones": {
+    "keyPoints": [
+      "Special attributes prefixed with v-",
+      "v-if / v-else / v-show",
+      "v-for with :key",
+      "v-bind (:) and v-on (@)",
+      "v-model for two-way binding"
+    ],
+    "followUps": [
+      {
+        "question": "Why shouldn't v-if and v-for be on the same element?",
+        "answer": "Precedence is confusing (in Vue 3 v-if runs first and can't see the loop variable). Filter with a computed or use a wrapping template."
+      }
+    ]
+  },
+  "what-are-composables-and-how-do-you-write-one": {
+    "keyPoints": [
+      "Function that uses Composition API to share stateful logic",
+      "Named useSomething",
+      "Returns refs (not a reactive object) for destructuring",
+      "Accepts refs or getters as input (toValue)",
+      "Cleans up side effects (onUnmounted / onScopeDispose)"
+    ],
+    "followUps": [
+      {
+        "question": "Why accept MaybeRefOrGetter parameters?",
+        "answer": "So callers can pass plain values, refs or getters, and the composable can react to changes using toValue inside a watch."
+      }
+    ]
+  },
+  "what-are-dynamic-components-and-how-do-you-switch-between-them": {
+    "keyPoints": [
+      "<component :is=\"...\">",
+      ":is takes a component object or registered name",
+      "Switching unmounts the previous one",
+      "Wrap in KeepAlive to preserve state",
+      "Use shallowRef/markRaw for component objects"
+    ],
+    "followUps": [
+      {
+        "question": "Why store the component in shallowRef?",
+        "answer": "Making a component definition deeply reactive is wasteful and triggers a Vue warning; it only needs to be swapped."
+      }
+    ]
+  },
+  "what-are-functional-components-in-vue-3-and-when-should-you-use-them": {
+    "keyPoints": [
+      "Plain functions (props, context) returning vnodes",
+      "No instance, no state",
+      "Performance gain in Vue 3 is small",
+      "Useful for simple render-function wrappers",
+      "Usually a normal SFC is clearer"
+    ],
+    "followUps": [
+      {
+        "question": "Why did functional components matter more in Vue 2?",
+        "answer": "Stateful component creation was costlier in Vue 2; Vue 3 made normal components cheap, closing most of the gap."
+      }
+    ]
+  },
+  "what-are-props-and-how-do-you-declare-them-in-script-setup": {
+    "keyPoints": [
+      "Inputs passed from parent to child",
+      "defineProps (runtime object or TypeScript type)",
+      "One-way data flow: read-only in the child",
+      "Defaults and required flags",
+      "Destructured props stay reactive in Vue 3.5"
+    ],
+    "followUps": [
+      {
+        "question": "How do you watch a destructured prop?",
+        "answer": "Wrap it in a getter: watch(() => count, ...). Passing the variable directly would pass its current value."
+      }
+    ]
+  },
+  "what-are-slots-and-whats-the-difference-between-default-named-and-scoped-slots": {
+    "keyPoints": [
+      "Slots let the parent pass template content",
+      "Default slot: unnamed content",
+      "Named slots: <template #header>",
+      "Scoped slots: child passes data back to the slot",
+      "Enables flexible, renderless components"
+    ],
+    "followUps": [
+      {
+        "question": "How do you check if a slot was provided?",
+        "answer": "useSlots() (or $slots in the template) and check if slots.name exists, e.g. to skip rendering an empty wrapper."
+      }
+    ]
+  },
+  "what-are-some-key-differences-in-reactivity-caveats-between-vue-2-and-vue-3": {
+    "keyPoints": [
+      "Vue 2 used Object.defineProperty",
+      "Vue 2 couldn't detect added or deleted properties",
+      "Vue 2 needed Vue.set for array index changes",
+      "Vue 3 Proxies detect all of these",
+      "Vue 3 new caveats: destructuring, replacing reactive objects"
+    ],
+    "followUps": [
+      {
+        "question": "Why can't you reassign a reactive() variable?",
+        "answer": "The reference to the proxy is lost; anything tracking the old object won't see the new one. Use ref or mutate properties."
+      }
+    ]
+  },
+  "what-common-performance-optimization-techniques-are-used-in-large-vue-3-applications": {
+    "keyPoints": [
+      "Lazy-load routes and heavy components",
+      "Virtualise long lists",
+      "shallowRef for large data",
+      "v-memo / v-once for static or rarely changing parts",
+      "Measure first (DevTools, Lighthouse)"
+    ],
+    "followUps": [
+      {
+        "question": "How do you find which component re-renders too much?",
+        "answer": "Vue DevTools performance timeline or onRenderTriggered to log which dependency caused a render."
+      }
+    ]
+  },
+  "what-does-defineexpose-do-and-why-is-it-needed": {
+    "keyPoints": [
+      "script setup components are closed by default",
+      "defineExpose picks what parents can access via ref",
+      "Keeps the public API explicit",
+      "Typical: focus(), reset(), validate()",
+      "Prefer props/events when possible"
+    ],
+    "followUps": [
+      {
+        "question": "How do you type the exposed methods on the parent side?",
+        "answer": "useTemplateRef<InstanceType<typeof Child>>('child') or ref<InstanceType<typeof Child> | null>(null)."
+      }
+    ]
+  },
+  "what-does-scoped-css-do-in-a-vue-sfc-and-how-is-it-implemented": {
+    "keyPoints": [
+      "Styles apply only to this component",
+      "Compiler adds a data-v-hash attribute to elements",
+      "Selectors are rewritten to include that attribute",
+      "Child root elements are affected by parent styles",
+      ":deep(), :slotted(), :global() to escape"
+    ],
+    "followUps": [
+      {
+        "question": "How do you style an element inside a child component?",
+        "answer": "Use :deep(.selector) in the parent's scoped style, or pass a class/prop that the child applies."
+      }
+    ]
+  },
+  "what-is-pinia-and-why-has-it-replaced-vuex-as-the-recommended-state-management-library": {
+    "keyPoints": [
+      "Official store library for Vue",
+      "No mutations: actions change state directly",
+      "Great TypeScript inference",
+      "Modular stores instead of nested modules",
+      "DevTools and SSR support"
+    ],
+    "followUps": [
+      {
+        "question": "When don't you need Pinia at all?",
+        "answer": "When state is local, or shared by a few components: props, provide/inject or a simple composable with module-level state is enough."
+      }
+    ]
+  },
+  "what-is-vue-3-and-how-does-it-differ-from-vue-2": {
+    "keyPoints": [
+      "Composition API",
+      "Proxy-based reactivity",
+      "Better TypeScript support",
+      "Fragments, Teleport, Suspense",
+      "Smaller and faster (tree-shaking, compiler hints)"
+    ],
+    "followUps": [
+      {
+        "question": "What was the biggest migration pain in practice?",
+        "answer": "Ecosystem compatibility: libraries had to update. Breaking changes like filters, event bus and v-model changes also needed code updates."
+      }
+    ]
+  },
+  "what-is-vueuse-and-why-might-you-use-it": {
+    "keyPoints": [
+      "Collection of ready-made composables",
+      "Browser APIs: storage, media queries, clipboard",
+      "Utilities: debounce, intersection, event listeners",
+      "Handles cleanup and SSR safety",
+      "Tree-shakable"
+    ],
+    "followUps": [
+      {
+        "question": "When would you write the composable yourself?",
+        "answer": "When the logic is small and specific, or you want to avoid a dependency; read VueUse's source as a reference."
+      }
+    ]
+  },
+  "what-is-script-setup-and-what-are-its-benefits": {
+    "keyPoints": [
+      "Compile-time sugar for the Composition API",
+      "Top-level bindings available in the template",
+      "Less boilerplate (no return)",
+      "Better runtime performance",
+      "Better TypeScript inference with macros"
+    ],
+    "followUps": [
+      {
+        "question": "What are compiler macros?",
+        "answer": "defineProps, defineEmits, defineModel, defineExpose: they need no import and are compiled away."
+      }
+    ]
+  },
+  "what-is-keepalive-and-what-problem-does-it-solve": {
+    "keyPoints": [
+      "Caches component instances when switched away",
+      "Preserves state (forms, scroll)",
+      "include / exclude / max options",
+      "onActivated / onDeactivated hooks",
+      "Mind memory usage"
+    ],
+    "followUps": [
+      {
+        "question": "Why might include not work with your component?",
+        "answer": "include matches the component name; script setup components get it from the file name or need defineOptions({ name })."
+      }
+    ]
+  },
+  "what-is-suspense-used-for-in-vue-3": {
+    "keyPoints": [
+      "Waits for async setup or async components",
+      "#default and #fallback slots",
+      "Shows one loading state for a whole tree",
+      "Still marked experimental",
+      "Nuxt uses it for async pages"
+    ],
+    "followUps": [
+      {
+        "question": "How do you handle errors in a Suspense tree?",
+        "answer": "Suspense has no error slot; use onErrorCaptured in a parent to show an error state."
+      }
+    ]
+  },
+  "what-is-teleport-and-when-would-you-use-it": {
+    "keyPoints": [
+      "Renders content in another DOM location",
+      "Use for modals, toasts, tooltips",
+      "Escapes overflow and z-index problems",
+      "Logically stays in the component tree",
+      "Target must exist when mounted (or use defer)"
+    ],
+    "followUps": [
+      {
+        "question": "Does a teleported element still get its parent's props and events?",
+        "answer": "Yes. Only the DOM position changes; the component hierarchy, reactivity and provide/inject are unchanged."
+      }
+    ]
+  },
+  "what-is-computed-and-how-does-it-differ-from-a-method": {
+    "keyPoints": [
+      "Derived value based on reactive state",
+      "Cached until a dependency changes",
+      "Method runs on every render",
+      "Should be side-effect free",
+      "Writable computed with get/set"
+    ],
+    "followUps": [
+      {
+        "question": "Why is Date.now() inside computed a bug?",
+        "answer": "It isn't reactive, so the computed never updates. Store the time in a ref updated by a timer."
+      }
+    ]
+  },
+  "what-is-definemodel-and-how-does-it-simplify-v-model": {
+    "keyPoints": [
+      "Macro that returns a ref bound to v-model",
+      "Replaces modelValue prop + update:modelValue emit",
+      "Supports named models: defineModel('title')",
+      "Supports modifiers",
+      "Writing to the ref emits the update"
+    ],
+    "followUps": [
+      {
+        "question": "What did you write before defineModel?",
+        "answer": "A modelValue prop, an update:modelValue emit, and often a writable computed with get/set to bridge them."
+      }
+    ]
+  },
+  "what-is-nexttick-used-for": {
+    "keyPoints": [
+      "DOM updates are batched asynchronously",
+      "nextTick waits until the DOM is updated",
+      "Returns a Promise (await nextTick())",
+      "Use: measure or focus after a state change",
+      "Built on a microtask"
+    ],
+    "followUps": [
+      {
+        "question": "Why are DOM updates batched?",
+        "answer": "So many state changes in one tick cause one render instead of many, which is much faster."
+      }
+    ]
+  },
+  "what-is-provide-inject-and-when-should-you-use-it-over-props": {
+    "keyPoints": [
+      "Ancestor provides, any descendant injects",
+      "Avoids prop drilling",
+      "Use InjectionKey for type safety",
+      "Provide refs to keep it reactive",
+      "Keep mutations in the provider (readonly)"
+    ],
+    "followUps": [
+      {
+        "question": "Provide/inject or Pinia?",
+        "answer": "Provide/inject for scoped state within a component subtree (e.g. a form or tabs). Pinia for app-wide state with DevTools."
+      }
+    ]
+  },
+  "what-is-shallowref-shallowreactive-and-when-should-you-use-them": {
+    "keyPoints": [
+      "Only the top level is reactive",
+      "shallowRef tracks .value replacement only",
+      "Great for large immutable data or external objects",
+      "Update by replacing, or triggerRef",
+      "Saves the cost of deep proxies"
+    ],
+    "followUps": [
+      {
+        "question": "You mutate an item inside a shallowRef array and nothing updates. Fix?",
+        "answer": "Replace the array (list.value = [...list.value]) or call triggerRef(list) after mutating."
+      }
+    ]
+  },
+  "what-is-toref-and-torefs-and-when-would-you-use-them": {
+    "keyPoints": [
+      "toRef links one property of a reactive object",
+      "toRefs converts all properties into refs",
+      "Keeps reactivity when destructuring",
+      "Useful when returning state from composables",
+      "toRef(() => props.x) for read-only getters"
+    ],
+    "followUps": [
+      {
+        "question": "Why not just return reactive() from a composable?",
+        "answer": "Callers can't destructure it without losing reactivity. Returning refs (or toRefs) lets them destructure safely."
+      }
+    ]
+  },
+  "what-is-v-memo-and-when-would-you-use-it": {
+    "keyPoints": [
+      "Skips re-rendering a subtree unless dependencies change",
+      "Takes an array of values",
+      "Mainly for large v-for lists",
+      "Wrong dependencies give stale UI",
+      "Micro-optimisation: measure first"
+    ],
+    "followUps": [
+      {
+        "question": "What does v-memo=\"[]\" do?",
+        "answer": "Renders once and never updates, like v-once."
+      }
+    ]
+  },
+  "what-is-v-model-and-how-does-it-work-with-custom-components": {
+    "keyPoints": [
+      "Two-way binding shorthand",
+      "On inputs: :value + @input",
+      "On components: modelValue + update:modelValue",
+      "Multiple models with arguments (v-model:title)",
+      "defineModel simplifies the child side"
+    ],
+    "followUps": [
+      {
+        "question": "How do custom modifiers work?",
+        "answer": "The child receives them (modelModifiers or via defineModel) and can transform the value in a setter."
+      }
+    ]
+  },
+  "what-is-a-single-file-component-sfc": {
+    "keyPoints": [
+      ".vue file with template, script and style",
+      "Compiled by the build tool (Vite plugin)",
+      "Co-locates related code",
+      "Supports scoped CSS and preprocessors",
+      "Templates are compiled to render functions"
+    ],
+    "followUps": [
+      {
+        "question": "Why are compiled templates faster than runtime templates?",
+        "answer": "The compiler analyses static parts and adds patch hints, so the runtime skips static nodes and doesn't ship the template compiler."
+      }
+    ]
+  },
+  "what-is-hydration-in-the-context-of-ssr": {
+    "keyPoints": [
+      "Server sends rendered HTML",
+      "Client attaches Vue to the existing DOM",
+      "Event listeners and reactivity are added",
+      "Mismatch if client render differs from server",
+      "Avoid browser-only values during render"
+    ],
+    "followUps": [
+      {
+        "question": "What commonly causes hydration mismatches?",
+        "answer": "Dates and random values, reading window/localStorage during render, and invalid HTML nesting. Use ClientOnly or onMounted for those."
+      }
+    ]
+  },
+  "what-is-lazy-loading-code-splitting-for-routes-and-how-do-you-implement-it": {
+    "keyPoints": [
+      "Load route code only when needed",
+      "component: () => import('./Page.vue')",
+      "Bundler creates separate chunks",
+      "Smaller initial bundle, faster first load",
+      "Prefetch likely next routes"
+    ],
+    "followUps": [
+      {
+        "question": "What is the downside of splitting everything?",
+        "answer": "Many small requests and a delay on each navigation. Group related routes and prefetch where it helps."
+      }
+    ]
+  },
+  "vue/reactivity": {
+    "keyPoints": [
+      "State changes update the UI automatically",
+      "ref and reactive create reactive state",
+      "Proxies track reads and trigger on writes",
+      "computed derives, watch reacts with side effects",
+      "Updates are batched"
+    ],
+    "followUps": [
+      {
+        "question": "ref or reactive by default?",
+        "answer": "Vue docs recommend ref: it works for any value, can be reassigned and is safe to destructure from composables."
+      }
+    ]
+  },
+  "what-is-server-side-rendering-ssr-in-vue-and-what-problem-does-it-solve": {
+    "keyPoints": [
+      "Render HTML on the server per request",
+      "Faster first content and better SEO",
+      "Client hydrates to make it interactive",
+      "Costs: server load, complexity, hydration issues",
+      "Alternatives: SSG, hybrid rendering (Nuxt)"
+    ],
+    "followUps": [
+      {
+        "question": "SSR or static generation for a blog?",
+        "answer": "Static generation: content rarely changes, so prebuilt HTML is fastest and cheapest. Use SSR for per-user or frequently changing pages."
+      }
+    ]
+  },
+  "what-is-the-composition-api-and-why-was-it-introduced": {
+    "keyPoints": [
+      "Organise logic by feature, not by option type",
+      "Reuse logic with composables",
+      "Better TypeScript inference",
+      "Replaces mixins' problems",
+      "Options API still supported"
+    ],
+    "followUps": [
+      {
+        "question": "Can you mix Options and Composition API?",
+        "answer": "Yes, setup() works inside an Options API component, which helps gradual migration; avoid mixing in new code."
+      }
+    ]
+  },
+  "what-is-the-virtual-dom-and-why-does-vue-use-it": {
+    "keyPoints": [
+      "JavaScript representation of the DOM",
+      "New tree compared to old (diffing)",
+      "Only real changes are applied",
+      "Vue's compiler adds hints to skip static parts",
+      "Enables render functions and cross-platform rendering"
+    ],
+    "followUps": [
+      {
+        "question": "What is Vapor mode?",
+        "answer": "An upcoming compilation mode that generates direct DOM operations without a virtual DOM, for smaller and faster output."
+      }
+    ]
+  },
+  "what-is-the-difference-between-app-config-globalproperties-and-provide-inject-for-sharing-utilities-app-wide": {
+    "keyPoints": [
+      "globalProperties: available as this.$x in Options API",
+      "Not usable in script setup without getCurrentInstance",
+      "provide/inject works in Composition API",
+      "provide/inject is typed with InjectionKey",
+      "globalProperties mainly for Vue 2 migration"
+    ],
+    "followUps": [
+      {
+        "question": "How do you add types for a globalProperty?",
+        "answer": "Augment ComponentCustomProperties in a declaration file: declare module 'vue' { interface ComponentCustomProperties { $x: T } }."
+      }
+    ]
+  },
+  "what-is-the-difference-between-ref-and-reactive": {
+    "keyPoints": [
+      "ref works for any value, accessed with .value",
+      "reactive only for objects, no .value",
+      "reactive loses reactivity when destructured or reassigned",
+      "refs unwrap automatically in templates",
+      "ref is the recommended default"
+    ],
+    "followUps": [
+      {
+        "question": "What happens when you put a ref inside a reactive object?",
+        "answer": "It is unwrapped automatically: state.count reads the ref's value without .value (except inside arrays and Maps)."
+      }
+    ]
+  },
+  "what-is-the-difference-between-watch-and-watcheffect": {
+    "keyPoints": [
+      "watch: explicit sources, lazy by default",
+      "watch gives old and new values",
+      "watchEffect: tracks what it reads, runs immediately",
+      "Both return a stop function",
+      "flush option controls timing (pre, post, sync)"
+    ],
+    "followUps": [
+      {
+        "question": "What dependencies does watchEffect miss?",
+        "answer": "Anything read after the first await, because tracking only happens during synchronous execution."
+      }
+    ]
+  },
+  "what-is-the-difference-between-watch-with-deep-true-and-just-watching-a-reactive-object-directly": {
+    "keyPoints": [
+      "Watching a reactive object directly is deep automatically",
+      "Watching a getter is shallow unless deep: true",
+      "deep: true traverses all nested properties",
+      "Deep watches can be expensive",
+      "In deep watches old and new values are the same object"
+    ],
+    "followUps": [
+      {
+        "question": "How do you watch only one nested field?",
+        "answer": "Use a getter: watch(() => state.user.name, ...). It is cheaper and clearer than a deep watch."
+      }
+    ]
+  },
+  "what-is-the-difference-between-global-and-local-component-registration": {
+    "keyPoints": [
+      "Global: app.component, usable everywhere",
+      "Global components aren't tree-shaken",
+      "Local: imported where used",
+      "Local makes dependencies explicit",
+      "script setup imports register locally automatically"
+    ],
+    "followUps": [
+      {
+        "question": "How does Nuxt auto-import components without global registration cost?",
+        "answer": "It scans components and adds imports at build time only where they are used, so they stay tree-shakable."
+      }
+    ]
+  },
+  "what-is-the-purpose-of-the-key-attribute-when-used-on-non-list-elements-e-g-to-force-component-re-creation": {
+    "keyPoints": [
+      "key identifies a vnode",
+      "Changing the key destroys and recreates the element",
+      "Resets component state",
+      "Restarts transitions",
+      "Costly: use deliberately"
+    ],
+    "followUps": [
+      {
+        "question": "Give a real example where you'd change a key to reset a component.",
+        "answer": "A form for /user/:id: :key=\"route.params.id\" resets all local form state when switching users."
+      }
+    ]
+  },
+  "what-naming-conventions-are-recommended-for-vue-components": {
+    "keyPoints": [
+      "Multi-word names (avoid HTML conflicts)",
+      "PascalCase in SFCs and file names",
+      "Base components prefixed (Base, App)",
+      "Tightly coupled children prefixed by parent name",
+      "Consistent order: general to specific"
+    ],
+    "followUps": [
+      {
+        "question": "Why must names be multi-word?",
+        "answer": "To avoid conflicts with current and future HTML elements, which are always one word."
+      }
+    ]
+  },
+  "whats-the-difference-between-v-if-and-v-show": {
+    "keyPoints": [
+      "v-if adds or removes the element",
+      "v-show toggles CSS display",
+      "v-if: higher toggle cost, lazy initial render",
+      "v-show: higher initial cost, cheap toggles",
+      "v-if resets component state; v-show keeps it"
+    ],
+    "followUps": [
+      {
+        "question": "Which one for a frequently toggled dropdown?",
+        "answer": "v-show: it toggles often and keeping it rendered is cheap."
+      }
+    ]
+  },
+  "whats-the-difference-between-the-options-api-and-the-composition-api": {
+    "keyPoints": [
+      "Options API groups by option type (data, methods...)",
+      "Composition API groups by feature",
+      "Composition reuses logic with composables",
+      "Composition has better TypeScript inference",
+      "Options API is still fine for small components"
+    ],
+    "followUps": [
+      {
+        "question": "How would you convince a team to move to the Composition API?",
+        "answer": "Show a real component where one feature is split across data/computed/methods/watch, refactor it into a composable, and point to reuse and typing gains."
+      }
+    ]
+  },
+  "why-does-vue-require-a-key-when-using-v-for": {
+    "keyPoints": [
+      "Identifies each item between renders",
+      "Lets Vue reorder instead of re-render",
+      "Preserves component and input state",
+      "Use stable unique ids",
+      "Index as key breaks when items move"
+    ],
+    "followUps": [
+      {
+        "question": "Show a bug caused by using index as key.",
+        "answer": "Delete the first item of a list of inputs: the text in each input shifts to the wrong row, because state stays tied to the index."
+      }
+    ]
+  },
+  "why-shouldnt-you-mutate-props-directly-and-what-should-you-do-instead": {
+    "keyPoints": [
+      "One-way data flow: parent owns the data",
+      "Mutations get overwritten on parent re-render",
+      "Vue warns for direct reassignment",
+      "Emit an event or use v-model",
+      "Copy into local state for editing"
+    ],
+    "followUps": [
+      {
+        "question": "Mutating a property of an object prop doesn't warn. Is it okay?",
+        "answer": "It works technically but hides changes from the parent. It's an anti-pattern: emit the change instead."
+      }
+    ]
+  }
+}

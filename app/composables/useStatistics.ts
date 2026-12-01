@@ -5,7 +5,8 @@ import {
   isMastered,
   isNew,
   RATING_CONFIDENCE,
-  todayISO
+  todayISO,
+  toLocalISO
 } from '~/utils/srs'
 
 export function useStatistics() {
@@ -50,7 +51,7 @@ export function useStatistics() {
   const answeredThisWeek = computed(() => {
     const weekAgo = new Date()
     weekAgo.setDate(weekAgo.getDate() - 7)
-    const cutoff = weekAgo.toISOString().slice(0, 10)
+    const cutoff = toLocalISO(weekAgo)
 
     return state.value.sessions
       .filter(session => session.date >= cutoff)
@@ -60,7 +61,7 @@ export function useStatistics() {
   const answeredThisMonth = computed(() => {
     const monthAgo = new Date()
     monthAgo.setDate(monthAgo.getDate() - 30)
-    const cutoff = monthAgo.toISOString().slice(0, 10)
+    const cutoff = toLocalISO(monthAgo)
 
     return state.value.sessions
       .filter(session => session.date >= cutoff)

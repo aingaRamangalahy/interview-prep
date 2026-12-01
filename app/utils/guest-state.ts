@@ -30,7 +30,7 @@ export function clearGuestState() {
 }
 
 export function hasGuestProgress(state: AppState | null): boolean {
-  return !!state && Object.keys(state.reviews).length > 0
+  return !!state && (Object.keys(state.reviews ?? {}).length > 0 || (state.stories ?? []).length > 0)
 }
 
 /** Most-recent-review wins per question; muted ids are unioned. */
@@ -51,6 +51,11 @@ export function mergeAppStates(serverState: AppState, guestState: AppState): App
   return {
     ...serverState,
     reviews,
-    mutedQuestionIds
+    mutedQuestionIds,
+    dailyResults: { ...(guestState.dailyResults ?? {}), ...(serverState.dailyResults ?? {}) },
+    stories: [
+      ...(serverState.stories ?? []),
+      ...(guestState.stories ?? []).filter(story => !(serverState.stories ?? []).some(s => s.id === story.id))
+    ]
   }
 }

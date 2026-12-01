@@ -6,16 +6,15 @@ const { user, isVisitor, isAdmin, signOut } = useAuth()
 
 const links = computed(() => {
   const items = [
+    { label: 'Home', to: '/', icon: 'i-lucide-house' },
+    { label: 'Daily question', to: '/daily', icon: 'i-lucide-terminal' },
     { label: 'Practice', to: '/practice', icon: 'i-lucide-play-circle' },
-    { label: 'Questions', to: '/questions', icon: 'i-lucide-library' }
+    { label: 'Mock interview', to: '/practice/mock', icon: 'i-lucide-timer' },
+    { label: 'Story bank', to: '/stories', icon: 'i-lucide-book-open-text' },
+    { label: 'Questions', to: '/questions', icon: 'i-lucide-library' },
+    { label: 'Statistics', to: '/statistics', icon: 'i-lucide-bar-chart-3' },
+    { label: 'Settings', to: '/settings', icon: 'i-lucide-settings' }
   ]
-
-  if (!isVisitor.value) {
-    items.push(
-      { label: 'Statistics', to: '/statistics', icon: 'i-lucide-bar-chart-3' },
-      { label: 'Settings', to: '/settings', icon: 'i-lucide-settings' }
-    )
-  }
 
   if (isAdmin.value) {
     items.push({ label: 'Manage Users', to: '/admin/users', icon: 'i-lucide-users' })
@@ -25,7 +24,7 @@ const links = computed(() => {
 })
 
 function isActive(path: string) {
-  if (path === '/') return route.path === '/'
+  if (path === '/' || path === '/practice') return route.path === path
   return route.path.startsWith(path)
 }
 

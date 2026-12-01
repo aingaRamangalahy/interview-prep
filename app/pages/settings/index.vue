@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import type { PracticeModePreset, Subcategory } from '~/types'
 import { ALL_SUBCATEGORIES, PRACTICE_MODE_OPTIONS } from '~/utils/categories'
-
-definePageMeta({
-  middleware: 'auth'
-})
+import { todayISO } from '~/utils/srs'
 
 useSiteSeo({
   title: 'Settings',
@@ -15,6 +12,12 @@ useSiteSeo({
 const { state, updateSettings, exportState, importState, resetProgress } = useReviewState()
 
 const sessionSize = ref(state.value.settings.sessionSize)
+const newPerDay = ref(state.value.settings.newPerDay)
+const answerFirst = ref(state.value.settings.answerFirst)
+
+watch(answerFirst, (value) => {
+  updateSettings({ answerFirst: value })
+})
 const defaultMode = ref<PracticeModePreset>(state.value.settings.defaultPracticeMode)
 const customSubcategories = ref<Subcategory[]>([...state.value.settings.customSubcategories])
 const importText = ref('')
@@ -22,6 +25,10 @@ const showResetConfirm = ref(false)
 
 watch(sessionSize, (value) => {
   updateSettings({ sessionSize: value })
+})
+
+watch(newPerDay, (value) => {
+  updateSettings({ newPerDay: value })
 })
 
 watch(defaultMode, (value) => {
@@ -37,7 +44,7 @@ function downloadExport() {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = `flashtab-backup-${new Date().toISOString().slice(0, 10)}.json`
+  link.download = `interview-prep-backup-${todayISO()}.json`
   link.click()
   URL.revokeObjectURL(url)
 }
@@ -97,6 +104,24 @@ function handleReset() {
             v-model="sessionSize"
             :min="1"
             :max="20"
+          />
+        </UFormField>
+
+        <UFormField
+          label="Answer before revealing"
+          description="Type or say your answer first, then check it against the key points. Closest to a real interview."
+        >
+          <USwitch v-model="answerFirst" />
+        </UFormField>
+
+        <UFormField
+          label="New questions per day"
+          description="Caps how many unseen questions enter your reviews each day, so the backlog stays manageable."
+        >
+          <UInputNumber
+            v-model="newPerDay"
+            :min="0"
+            :max="30"
           />
         </UFormField>
 

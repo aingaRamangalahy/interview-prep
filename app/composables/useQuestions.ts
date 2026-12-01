@@ -29,6 +29,8 @@ export function useQuestions() {
       title?: string
       hint?: string | null
       answer?: string
+      keyPoints?: string[]
+      followUps?: { question: string, answer: string }[]
     }
   ) {
     const updated = await $fetch<Question>(`/api/questions/${id}`, {

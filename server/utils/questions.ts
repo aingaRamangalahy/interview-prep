@@ -1,6 +1,48 @@
-import type { Category, Difficulty, Question, Subcategory } from '~/types'
+import type { Category, Difficulty, FollowUp, Question, Subcategory } from '~/types'
 import { getCategoryForSubcategory } from '~/utils/categories'
+import questionExtras from '../data/question-extras.json'
+import outputQuestions from '../data/output-questions.json'
 import { getDb } from './db'
+
+/**
+ * Key points and follow-ups shipped with the app, keyed by slug.
+ * Values saved in the database (admin edits) take precedence.
+ */
+const EXTRAS = questionExtras as Record<string, { keyPoints?: string[], followUps?: FollowUp[] }>
+
+/** "What does this log?" questions bundled with the app (auto-graded, read-only). */
+const BUNDLED_OUTPUT_QUESTIONS: Question[] = (outputQuestions as {
+  slug: string
+  title: string
+  difficulty: Difficulty
+  tags: string[]
+  code: string
+  choices: string[]
+  correctChoice: number
+  answer: string
+}[]).map(item => ({
+  id: item.slug,
+  title: item.title,
+  category: 'technical',
+  subcategory: 'javascript',
+  difficulty: item.difficulty,
+  tags: item.tags,
+  answer: item.answer,
+  path: `/questions/${item.slug}`,
+  status: 'active',
+  kind: 'output',
+  code: item.code,
+  choices: item.choices,
+  correctChoice: item.correctChoice
+}))
+
+export function listBundledOutputQuestions(): Question[] {
+  return BUNDLED_OUTPUT_QUESTIONS
+}
+
+export function isBundledQuestion(slug: string): boolean {
+  return BUNDLED_OUTPUT_QUESTIONS.some(q => q.id === slug)
+}
 
 export type QuestionContentStatus = 'active' | 'archived'
 
@@ -18,6 +60,8 @@ export interface QuestionDocument {
   status?: QuestionContentStatus
   archivedAt?: Date
   archivedBy?: string
+  keyPoints?: string[]
+  followUps?: FollowUp[]
   createdAt: Date
   updatedAt: Date
 }
@@ -35,6 +79,7 @@ export interface CreateQuestionInput {
 }
 
 function toQuestion(doc: QuestionDocument): Question {
+  const extras = EXTRAS[doc.slug]
   return {
     id: doc.slug,
     title: doc.title,
@@ -49,7 +94,10 @@ function toQuestion(doc: QuestionDocument): Question {
     path: `/questions/${doc.slug}`,
     status: doc.status ?? 'active',
     archivedAt: doc.archivedAt?.toISOString(),
-    archivedBy: doc.archivedBy
+    archivedBy: doc.archivedBy,
+    kind: 'open',
+    keyPoints: doc.keyPoints?.length ? doc.keyPoints : extras?.keyPoints,
+    followUps: doc.followUps?.length ? doc.followUps : extras?.followUps
   }
 }
 
@@ -62,10 +110,13 @@ export async function listQuestions(options: { includeArchived?: boolean } = {})
     .sort({ subcategory: 1, title: 1 })
     .toArray()
 
-  return docs.map(toQuestion)
+  return [...docs.map(toQuestion), ...BUNDLED_OUTPUT_QUESTIONS]
 }
 
 export async function getQuestionBySlug(slug: string): Promise<Question | null> {
+  const bundled = BUNDLED_OUTPUT_QUESTIONS.find(q => q.id === slug)
+  if (bundled) return bundled
+
   const database = await getDb()
   const doc = await database
     .collection<QuestionDocument>('questions')
@@ -123,14 +174,18 @@ export async function updateQuestionBySlug(
     title?: string
     hint?: string | null
     answer?: string
+    keyPoints?: string[]
+    followUps?: FollowUp[]
   }
 ): Promise<Question | null> {
   const database = await getDb()
-  const setFields: Partial<Pick<QuestionDocument, 'title' | 'hint' | 'answer'>> = {}
+  const setFields: Partial<Pick<QuestionDocument, 'title' | 'hint' | 'answer' | 'keyPoints' | 'followUps'>> = {}
   const unsetFields: Partial<Record<'hint', ''>> = {}
 
   if (updates.title !== undefined) setFields.title = updates.title
   if (updates.answer !== undefined) setFields.answer = updates.answer
+  if (updates.keyPoints !== undefined) setFields.keyPoints = updates.keyPoints
+  if (updates.followUps !== undefined) setFields.followUps = updates.followUps
 
   if (updates.hint !== undefined) {
     if (!updates.hint) unsetFields.hint = ''

@@ -1,0 +1,267 @@
+[
+  {
+    "slug": "javascript/output-promise-vs-timeout",
+    "title": "Output: console.log, setTimeout and a resolved Promise",
+    "difficulty": "easy",
+    "tags": [
+      "event-loop",
+      "promises"
+    ],
+    "code": "console.log('A')\nsetTimeout(() => console.log('B'), 0)\nPromise.resolve().then(() => console.log('C'))\nconsole.log('D')",
+    "choices": [
+      "A B C D",
+      "A D C B",
+      "A D B C",
+      "A C D B"
+    ],
+    "correctChoice": 1,
+    "answer": "Synchronous code runs first (**A**, **D**). Then the microtask queue drains (**C**, the Promise callback). Only then does the event loop take the next macrotask (**B**, the timeout)."
+  },
+  {
+    "slug": "javascript/output-var-loop-closure",
+    "title": "Output: setTimeout inside a var loop",
+    "difficulty": "easy",
+    "tags": [
+      "closures",
+      "scope"
+    ],
+    "code": "for (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0)\n}",
+    "choices": [
+      "0 1 2",
+      "3 3 3",
+      "2 2 2",
+      "undefined ×3"
+    ],
+    "correctChoice": 1,
+    "answer": "`var` is function-scoped: there is **one** `i` shared by all three callbacks. By the time they run, the loop has finished and `i` is `3`. With `let`, each iteration gets its own binding and it logs `0 1 2`."
+  },
+  {
+    "slug": "javascript/output-let-loop-closure",
+    "title": "Output: setTimeout inside a let loop",
+    "difficulty": "easy",
+    "tags": [
+      "closures",
+      "scope"
+    ],
+    "code": "for (let i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0)\n}",
+    "choices": [
+      "3 3 3",
+      "0 1 2",
+      "0 0 0",
+      "ReferenceError"
+    ],
+    "correctChoice": 1,
+    "answer": "`let` creates a **new binding for each iteration**, so each callback closes over its own `i`: `0 1 2`."
+  },
+  {
+    "slug": "javascript/output-hoisting-var",
+    "title": "Output: reading a var before its declaration",
+    "difficulty": "easy",
+    "tags": [
+      "hoisting"
+    ],
+    "code": "console.log(x)\nvar x = 5\nconsole.log(x)",
+    "choices": [
+      "5 5",
+      "ReferenceError",
+      "undefined 5",
+      "null 5"
+    ],
+    "correctChoice": 2,
+    "answer": "The `var x` declaration is hoisted and initialised to `undefined`; the assignment stays in place. So the first log prints `undefined`, the second `5`."
+  },
+  {
+    "slug": "javascript/output-tdz",
+    "title": "Output: shadowed let read before its declaration",
+    "difficulty": "medium",
+    "tags": [
+      "hoisting",
+      "tdz"
+    ],
+    "code": "let x = 'outer'\nfunction run() {\n  console.log(x)\n  let x = 'inner'\n}\nrun()",
+    "choices": [
+      "outer",
+      "inner",
+      "undefined",
+      "ReferenceError"
+    ],
+    "correctChoice": 3,
+    "answer": "Inside `run`, the inner `let x` is hoisted to the top of the function scope but stays in the **temporal dead zone** until its line runs. It shadows the outer `x`, so reading it throws a `ReferenceError`."
+  },
+  {
+    "slug": "javascript/output-this-detached-method",
+    "title": "Output: calling a method detached from its object",
+    "difficulty": "medium",
+    "tags": [
+      "this"
+    ],
+    "code": "'use strict'\nconst user = {\n  name: 'Ada',\n  greet() { return this?.name }\n}\nconst greet = user.greet\nconsole.log(user.greet(), greet())",
+    "choices": [
+      "Ada Ada",
+      "Ada undefined",
+      "undefined undefined",
+      "TypeError"
+    ],
+    "correctChoice": 1,
+    "answer": "`this` depends on **how** a function is called. `user.greet()` has `user` before the dot. `greet()` is a plain call, so in strict mode `this` is `undefined` (the `?.` avoids a TypeError)."
+  },
+  {
+    "slug": "javascript/output-arrow-this",
+    "title": "Output: this in an arrow function on an object literal",
+    "difficulty": "medium",
+    "tags": [
+      "this",
+      "arrow-functions"
+    ],
+    "code": "const counter = {\n  count: 1,\n  regular() { return this.count },\n  arrow: () => this?.count\n}\nconsole.log(counter.regular(), counter.arrow())",
+    "choices": [
+      "1 1",
+      "1 undefined",
+      "undefined 1",
+      "undefined undefined"
+    ],
+    "correctChoice": 1,
+    "answer": "Arrow functions don't have their own `this`; they use the `this` of the **surrounding scope** (module scope here, where it is `undefined`). The object literal does not create a scope for `this`."
+  },
+  {
+    "slug": "javascript/output-async-await-order",
+    "title": "Output: code before and after await",
+    "difficulty": "medium",
+    "tags": [
+      "async",
+      "event-loop"
+    ],
+    "code": "async function run() {\n  console.log(1)\n  await null\n  console.log(2)\n}\nrun()\nconsole.log(3)",
+    "choices": [
+      "1 2 3",
+      "1 3 2",
+      "3 1 2",
+      "1 3 undefined"
+    ],
+    "correctChoice": 1,
+    "answer": "An async function runs **synchronously until the first `await`** (logs `1`). The rest of the function is queued as a microtask, so `3` logs first and then `2`."
+  },
+  {
+    "slug": "javascript/output-equality",
+    "title": "Output: null, undefined and NaN comparisons",
+    "difficulty": "easy",
+    "tags": [
+      "types",
+      "coercion"
+    ],
+    "code": "console.log(null == undefined, null === undefined, NaN === NaN)",
+    "choices": [
+      "true true false",
+      "true false false",
+      "false false true",
+      "true false true"
+    ],
+    "correctChoice": 1,
+    "answer": "`==` treats `null` and `undefined` as equal (and nothing else). `===` also compares types, so it's `false`. `NaN` is the only value not equal to itself; use `Number.isNaN`."
+  },
+  {
+    "slug": "javascript/output-object-reference",
+    "title": "Output: spreading an object with a nested object",
+    "difficulty": "easy",
+    "tags": [
+      "references",
+      "copy"
+    ],
+    "code": "const a = { n: 1, nested: { m: 1 } }\nconst b = { ...a }\nb.n = 2\nb.nested.m = 2\nconsole.log(a.n, a.nested.m)",
+    "choices": [
+      "1 1",
+      "2 2",
+      "1 2",
+      "2 1"
+    ],
+    "correctChoice": 2,
+    "answer": "Spread makes a **shallow copy**: `n` is copied, but `nested` still points to the same object. Changing `b.nested.m` also changes `a.nested.m`. Use `structuredClone` for a deep copy."
+  },
+  {
+    "slug": "javascript/output-promise-chain-error",
+    "title": "Output: a rejected Promise through then and catch",
+    "difficulty": "medium",
+    "tags": [
+      "promises",
+      "errors"
+    ],
+    "code": "Promise.reject(new Error('x'))\n  .then(() => console.log('then'))\n  .catch(() => console.log('catch'))\n  .then(() => console.log('after'))",
+    "choices": [
+      "then",
+      "catch",
+      "catch after",
+      "then catch after"
+    ],
+    "correctChoice": 2,
+    "answer": "The rejection skips the first `then` and is handled by `catch`. `catch` returns a **fulfilled** Promise, so the chain continues and `after` logs."
+  },
+  {
+    "slug": "javascript/output-typeof",
+    "title": "Output: typeof null, arrays and functions",
+    "difficulty": "easy",
+    "tags": [
+      "types"
+    ],
+    "code": "console.log(typeof null, typeof [], typeof function () {})",
+    "choices": [
+      "null array function",
+      "object object function",
+      "object array object",
+      "null object function"
+    ],
+    "correctChoice": 1,
+    "answer": "`typeof null` is `'object'` (a historical bug kept for compatibility). Arrays are objects: use `Array.isArray`. Functions are the one object type with their own `typeof`: `'function'`."
+  },
+  {
+    "slug": "javascript/output-closure-counter",
+    "title": "Output: two counters from the same factory",
+    "difficulty": "easy",
+    "tags": [
+      "closures"
+    ],
+    "code": "function makeCounter() {\n  let count = 0\n  return () => ++count\n}\nconst a = makeCounter()\nconst b = makeCounter()\na(); a()\nconsole.log(a(), b())",
+    "choices": [
+      "3 1",
+      "3 3",
+      "1 1",
+      "2 1"
+    ],
+    "correctChoice": 0,
+    "answer": "Each call to `makeCounter` creates a **new scope** with its own `count`. `a` has been called three times (`3`); `b` once (`1`)."
+  },
+  {
+    "slug": "javascript/output-microtask-nesting",
+    "title": "Output: timers and Promises scheduled inside a Promise",
+    "difficulty": "hard",
+    "tags": [
+      "event-loop",
+      "promises"
+    ],
+    "code": "setTimeout(() => console.log('t1'), 0)\nPromise.resolve().then(() => {\n  console.log('p1')\n  setTimeout(() => console.log('t2'), 0)\n  Promise.resolve().then(() => console.log('p2'))\n})",
+    "choices": [
+      "p1 p2 t1 t2",
+      "p1 t1 p2 t2",
+      "t1 p1 p2 t2",
+      "p1 t1 t2 p2"
+    ],
+    "correctChoice": 0,
+    "answer": "The microtask queue is drained **completely**, including microtasks added while draining: `p1`, then `p2`. Then the timers run in the order they were scheduled: `t1`, `t2`."
+  },
+  {
+    "slug": "javascript/output-array-sort",
+    "title": "Output: sorting numbers without a comparator",
+    "difficulty": "easy",
+    "tags": [
+      "arrays"
+    ],
+    "code": "console.log([10, 1, 2].sort())",
+    "choices": [
+      "[1, 2, 10]",
+      "[10, 2, 1]",
+      "[1, 10, 2]",
+      "[2, 1, 10]"
+    ],
+    "correctChoice": 2,
+    "answer": "Without a comparator, `sort` converts items to **strings** and compares them, so `'10'` comes before `'2'`. Use `.sort((a, b) => a - b)` for numbers."
+  }
+]

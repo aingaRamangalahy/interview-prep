@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import { SUBCATEGORY_ICONS } from '~/utils/categories'
-
-definePageMeta({
-  middleware: 'auth'
-})
+import { liveStreak } from '~/utils/srs'
 
 useSiteSeo({
   title: 'Statistics',
@@ -26,7 +23,7 @@ const { state } = useReviewState()
 
 const stats = computed(() => [
   { label: 'Total Answered', value: totalAnswered.value, icon: 'i-lucide-check-check' },
-  { label: 'Current Streak', value: state.value.currentStreak, icon: 'i-lucide-flame' },
+  { label: 'Current Streak', value: liveStreak(state.value.lastSessionDate, state.value.currentStreak), icon: 'i-lucide-flame' },
   { label: 'Longest Streak', value: state.value.longestStreak, icon: 'i-lucide-trophy' },
   { label: 'Mastered', value: masteredCount.value, icon: 'i-lucide-graduation-cap' },
   { label: 'Avg. Confidence', value: `${averageConfidence.value}%`, icon: 'i-lucide-gauge' },

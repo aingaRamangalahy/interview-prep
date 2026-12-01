@@ -185,7 +185,10 @@ async function confirmRemove() {
       </li>
     </ul>
 
-    <UModal :open="!!removeTarget" @update:open="(open) => { if (!open) removeTarget = null }">
+    <UModal
+      :open="!!removeTarget"
+      @update:open="(open) => { if (!open) removeTarget = null }"
+    >
       <template #content>
         <UCard>
           <p class="font-medium text-highlighted">
