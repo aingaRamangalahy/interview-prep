@@ -13,6 +13,11 @@ const { state, updateSettings, exportState, importState, resetProgress } = useRe
 
 const sessionSize = ref(state.value.settings.sessionSize)
 const newPerDay = ref(state.value.settings.newPerDay)
+const answerFirst = ref(state.value.settings.answerFirst)
+
+watch(answerFirst, (value) => {
+  updateSettings({ answerFirst: value })
+})
 const defaultMode = ref<PracticeModePreset>(state.value.settings.defaultPracticeMode)
 const customSubcategories = ref<Subcategory[]>([...state.value.settings.customSubcategories])
 const importText = ref('')
@@ -100,6 +105,13 @@ function handleReset() {
             :min="1"
             :max="20"
           />
+        </UFormField>
+
+        <UFormField
+          label="Answer before revealing"
+          description="Type or say your answer first, then check it against the key points. Closest to a real interview."
+        >
+          <USwitch v-model="answerFirst" />
         </UFormField>
 
         <UFormField

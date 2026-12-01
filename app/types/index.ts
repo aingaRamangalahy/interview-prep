@@ -31,6 +31,14 @@ export type PracticeModePreset
 
 export type QuestionContentStatus = 'active' | 'archived'
 
+/** open = explain it yourself; output = predict what the code logs (auto-graded). */
+export type QuestionKind = 'open' | 'output'
+
+export interface FollowUp {
+  question: string
+  answer: string
+}
+
 export interface Question {
   id: string
   title: string
@@ -46,6 +54,15 @@ export interface Question {
   status: QuestionContentStatus
   archivedAt?: string
   archivedBy?: string
+  kind?: QuestionKind
+  /** What a strong answer must mention — used for the self-check list. */
+  keyPoints?: string[]
+  /** Questions an interviewer would ask next. */
+  followUps?: FollowUp[]
+  /** Output questions: the snippet, the options and the index of the right one. */
+  code?: string
+  choices?: string[]
+  correctChoice?: number
 }
 
 export interface ReviewState {
@@ -78,6 +95,8 @@ export interface AppSettings {
   customSubcategories: Subcategory[]
   /** Max brand-new questions introduced per day. */
   newPerDay: number
+  /** Ask for a typed or spoken answer before revealing the ideal one. */
+  answerFirst: boolean
 }
 
 export interface AppState {

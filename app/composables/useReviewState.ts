@@ -6,7 +6,8 @@ const DEFAULT_SETTINGS: AppSettings = {
   sessionSize: 5,
   defaultPracticeMode: 'mixed',
   customSubcategories: ['javascript', 'vue', 'behavioral'],
-  newPerDay: 5
+  newPerDay: 5,
+  answerFirst: true
 }
 
 /** Fill in fields added after a state was saved (settings are merged key by key). */

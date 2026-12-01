@@ -17,7 +17,8 @@ const DEFAULT_STATE: AppState = {
     sessionSize: 5,
     defaultPracticeMode: 'mixed',
     customSubcategories: ['javascript', 'vue', 'behavioral'],
-    newPerDay: 5
+    newPerDay: 5,
+    answerFirst: true
   },
   mutedQuestionIds: []
 }

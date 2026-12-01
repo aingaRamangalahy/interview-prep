@@ -12,6 +12,8 @@ export default defineEventHandler(async (event) => {
     title?: string
     hint?: string | null
     answer?: string
+    keyPoints?: string[]
+    followUps?: { question: string, answer: string }[]
   }>(event)
 
   if (!body || typeof body !== 'object') {
@@ -22,10 +24,20 @@ export default defineEventHandler(async (event) => {
   const hasAnswer = typeof body.answer === 'string'
   const hasHint = typeof body.hint === 'string' || body.hint === null
 
-  if (!hasTitle && !hasAnswer && !hasHint) {
+  const keyPoints = Array.isArray(body.keyPoints)
+    ? body.keyPoints.filter(p => typeof p === 'string').map(p => p.trim()).filter(Boolean)
+    : undefined
+  const followUps = Array.isArray(body.followUps)
+    ? body.followUps
+        .filter(f => f && typeof f.question === 'string' && typeof f.answer === 'string')
+        .map(f => ({ question: f.question.trim(), answer: f.answer.trim() }))
+        .filter(f => f.question && f.answer)
+    : undefined
+
+  if (!hasTitle && !hasAnswer && !hasHint && !keyPoints && !followUps) {
     throw createError({
       statusCode: 400,
-      statusMessage: 'At least one field (title, hint, answer) is required'
+      statusMessage: 'At least one field (title, hint, answer, keyPoints, followUps) is required'
     })
   }
 
@@ -45,7 +57,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: 'Answer cannot be empty' })
   }
 
-  const updated = await updateQuestionBySlug(id, { title, hint, answer })
+  const updated = await updateQuestionBySlug(id, { title, hint, answer, keyPoints, followUps })
   if (!updated) {
     throw createError({ statusCode: 404, statusMessage: 'Question not found' })
   }

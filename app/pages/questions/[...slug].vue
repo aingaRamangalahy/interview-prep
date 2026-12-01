@@ -14,6 +14,8 @@ const isSaving = ref(false)
 const draftTitle = ref('')
 const draftHint = ref('')
 const draftAnswer = ref('')
+const draftKeyPoints = ref('')
+const draftFollowUps = ref('')
 const isArchiving = ref(false)
 const showArchiveConfirm = ref(false)
 const isGeneratingImage = ref(false)
@@ -29,27 +31,47 @@ const question = computed(() =>
 
 useQuestionSeo(question)
 
-watch(question, (value) => {
-  if (!value) return
-  draftTitle.value = value.title
-  draftHint.value = value.hint ?? ''
-  draftAnswer.value = value.answer ?? ''
-}, { immediate: true })
+/** Bundled "predict the output" questions ship with the app and aren't editable here. */
+const isBundled = computed(() => question.value?.kind === 'output')
+const canManage = computed(() => isAdmin.value && !isBundled.value)
+const outputCode = computed(() => `\`\`\`js\n${question.value?.code ?? ''}\n\`\`\``)
 
-function startEditing() {
+/** Follow-ups are edited as "Q: …" / "A: …" blocks separated by a blank line. */
+function serializeFollowUps(items: { question: string, answer: string }[] = []) {
+  return items.map(item => `Q: ${item.question}\nA: ${item.answer}`).join('\n\n')
+}
+
+function parseFollowUps(text: string) {
+  return text
+    .split(/\n\s*\n/)
+    .map((block) => {
+      const q = block.match(/^Q:\s*([\s\S]*?)(?:\nA:|$)/m)?.[1]?.trim() ?? ''
+      const a = block.match(/^A:\s*([\s\S]*)$/m)?.[1]?.trim() ?? ''
+      return { question: q, answer: a }
+    })
+    .filter(item => item.question && item.answer)
+}
+
+function loadDrafts() {
   if (!question.value) return
   draftTitle.value = question.value.title
   draftHint.value = question.value.hint ?? ''
   draftAnswer.value = question.value.answer ?? ''
+  draftKeyPoints.value = (question.value.keyPoints ?? []).join('\n')
+  draftFollowUps.value = serializeFollowUps(question.value.followUps)
+}
+
+watch(question, loadDrafts, { immediate: true })
+
+function startEditing() {
+  if (!question.value) return
+  loadDrafts()
   isEditing.value = true
 }
 
 function cancelEditing() {
   isEditing.value = false
-  if (!question.value) return
-  draftTitle.value = question.value.title
-  draftHint.value = question.value.hint ?? ''
-  draftAnswer.value = question.value.answer ?? ''
+  loadDrafts()
 }
 
 async function saveEdits() {
@@ -74,7 +96,9 @@ async function saveEdits() {
     await updateQuestion(question.value.id, {
       title,
       hint: hint ? hint : null,
-      answer
+      answer,
+      keyPoints: draftKeyPoints.value.split('\n').map(line => line.trim()).filter(Boolean),
+      followUps: parseFollowUps(draftFollowUps.value)
     })
     isEditing.value = false
     toast.add({ title: 'Question updated', color: 'success' })
@@ -222,7 +246,7 @@ async function generateQuestionImage() {
             {{ isMuted(question.id) ? 'Unmute' : 'Mute' }}
           </UButton>
           <UButton
-            v-if="isAdmin && question.status === 'archived'"
+            v-if="canManage && question.status === 'archived'"
             color="success"
             variant="soft"
             icon="i-lucide-archive-restore"
@@ -233,7 +257,7 @@ async function generateQuestionImage() {
             Restore
           </UButton>
           <UButton
-            v-else-if="isAdmin"
+            v-else-if="canManage"
             color="warning"
             variant="soft"
             icon="i-lucide-archive"
@@ -243,7 +267,7 @@ async function generateQuestionImage() {
             Archive
           </UButton>
           <UButton
-            v-if="isAdmin"
+            v-if="canManage"
             color="neutral"
             variant="soft"
             icon="i-lucide-image"
@@ -254,7 +278,7 @@ async function generateQuestionImage() {
             Generate image
           </UButton>
           <UButton
-            v-if="isAdmin && !isEditing"
+            v-if="canManage && !isEditing"
             color="neutral"
             variant="soft"
             icon="i-lucide-pencil"
@@ -263,7 +287,7 @@ async function generateQuestionImage() {
           >
             Edit
           </UButton>
-          <template v-else-if="isAdmin">
+          <template v-else-if="canManage">
             <UButton
               color="neutral"
               variant="ghost"
@@ -319,6 +343,70 @@ async function generateQuestionImage() {
       :description="question.hint"
     />
 
+    <div
+      v-if="isBundled"
+      class="prose dark:prose-invert max-w-none"
+    >
+      <MarkdownContent :content="outputCode" />
+      <ul>
+        <li
+          v-for="(choice, index) in question.choices"
+          :key="choice"
+          :class="index === question.correctChoice ? 'font-semibold text-success' : ''"
+        >
+          <code>{{ choice }}</code>
+          <span v-if="index === question.correctChoice"> ✓</span>
+        </li>
+      </ul>
+    </div>
+
+    <UCard v-if="isEditing">
+      <div class="space-y-5">
+        <UFormField
+          label="Key points"
+          description="One per line. Shown as a checklist after answering — keep each short and specific."
+        >
+          <UTextarea
+            v-model="draftKeyPoints"
+            class="w-full"
+            :rows="6"
+            placeholder="Promise callbacks are microtasks"
+          />
+        </UFormField>
+        <UFormField
+          label="Follow-up questions"
+          description="Blocks of 'Q: …' then 'A: …', separated by a blank line."
+        >
+          <UTextarea
+            v-model="draftFollowUps"
+            class="w-full"
+            :rows="6"
+            placeholder="Q: Can microtasks starve rendering?&#10;A: Yes — the queue drains completely…"
+          />
+        </UFormField>
+      </div>
+    </UCard>
+    <template v-else>
+      <UCard v-if="question.keyPoints?.length">
+        <p class="mb-3 text-sm font-medium text-muted">
+          Key points a strong answer covers
+        </p>
+        <ul class="space-y-1.5 text-sm">
+          <li
+            v-for="point in question.keyPoints"
+            :key="point"
+            class="flex gap-2"
+          >
+            <UIcon
+              name="i-lucide-check"
+              class="mt-0.5 size-4 shrink-0 text-success"
+            />
+            <span class="text-highlighted">{{ point }}</span>
+          </li>
+        </ul>
+      </UCard>
+    </template>
+
     <UCard>
       <UFormField
         v-if="isEditing"
@@ -349,6 +437,33 @@ async function generateQuestionImage() {
           </p>
         </div>
       </template>
+    </UCard>
+
+    <UCard v-if="!isEditing && question.followUps?.length">
+      <p class="mb-3 text-sm font-medium text-muted">
+        Likely follow-up questions
+      </p>
+      <div class="space-y-2">
+        <UCollapsible
+          v-for="followUp in question.followUps"
+          :key="followUp.question"
+        >
+          <UButton
+            color="neutral"
+            variant="soft"
+            block
+            class="justify-between text-left"
+            trailing-icon="i-lucide-chevron-down"
+          >
+            {{ followUp.question }}
+          </UButton>
+          <template #content>
+            <p class="px-3 py-2 text-sm text-muted">
+              {{ followUp.answer }}
+            </p>
+          </template>
+        </UCollapsible>
+      </div>
     </UCard>
 
     <UModal v-model:open="showArchiveConfirm">

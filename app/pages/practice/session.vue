@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Rating } from '~/types'
+import { inlineCode, keyPointsFor, matchKeyPoints, suggestRating } from '~/utils/answer-check'
 import { DIFFICULTY_COLORS, formatDifficulty, formatSubcategory, SUBCATEGORY_ICONS } from '~/utils/categories'
 import { previewIntervals } from '~/utils/srs'
 
@@ -29,7 +30,14 @@ const {
 
 const showHint = ref(false)
 const showAnswer = ref(false)
+const showFullAnswer = ref(true)
 const confirmExit = ref(false)
+const draft = ref('')
+const recordedSeconds = ref(0)
+const checked = ref<boolean[]>([])
+const detected = ref<boolean[]>([])
+const selectedChoice = ref<number | null>(null)
+const outputRef = ref<{ choose: (index: number) => void } | null>(null)
 
 onMounted(() => {
   if (!activeSession.value) {
@@ -38,14 +46,38 @@ onMounted(() => {
   }
 })
 
-watch(currentQuestion, () => {
+function resetQuestionState() {
   showHint.value = false
   showAnswer.value = false
-})
+  showFullAnswer.value = true
+  draft.value = ''
+  recordedSeconds.value = 0
+  checked.value = []
+  detected.value = []
+  selectedChoice.value = null
+}
+
+watch(currentQuestion, resetQuestionState)
+
+const isOutput = computed(() => currentQuestion.value?.kind === 'output')
+const answerFirst = computed(() => state.value.settings.answerFirst && !isOutput.value)
+const keyPoints = computed(() => (currentQuestion.value ? keyPointsFor(currentQuestion.value) : []))
+const titleHtml = computed(() => inlineCode(currentQuestion.value?.title ?? ''))
 
 const intervals = computed(() =>
   currentQuestion.value ? previewIntervals(state.value.reviews[currentQuestion.value.id]) : undefined
 )
+
+const suggested = computed<Rating | null>(() => {
+  if (!showAnswer.value || isOutput.value) return null
+  return suggestRating(checked.value.filter(Boolean).length, keyPoints.value.length)
+})
+
+/** Output questions are graded automatically: right = Good, wrong = Again. */
+const outputRating = computed<Rating | null>(() => {
+  if (!isOutput.value || selectedChoice.value === null) return null
+  return selectedChoice.value === currentQuestion.value?.correctChoice ? 'good' : 'again'
+})
 
 const progressPercent = computed(() =>
   sessionProgress.value.total === 0
@@ -54,6 +86,12 @@ const progressPercent = computed(() =>
 )
 
 function revealAnswer() {
+  if (showAnswer.value || isOutput.value) return
+  const matches = matchKeyPoints(draft.value, keyPoints.value)
+  detected.value = matches
+  checked.value = [...matches]
+  // With a checklist to work through, keep the long answer folded at first.
+  showFullAnswer.value = keyPoints.value.length === 0
   showAnswer.value = true
 }
 
@@ -67,9 +105,23 @@ function finish() {
 }
 
 function handleRate(rating: Rating) {
-  if (!showAnswer.value || confirmExit.value) return
+  if (confirmExit.value) return
+  if (isOutput.value ? selectedChoice.value === null : !showAnswer.value) return
   rateCurrentQuestion(rating)
   if (isSessionComplete.value) finish()
+}
+
+function continueOutput() {
+  if (outputRating.value) handleRate(outputRating.value)
+}
+
+/** Number keys pick an option on output questions, and rate on open ones. */
+function handleNumber(index: number, rating: Rating) {
+  if (isOutput.value) {
+    if (selectedChoice.value === null) outputRef.value?.choose(index)
+    return
+  }
+  handleRate(rating)
 }
 
 /** Leaving with answers given asks first — and still credits the work done. */
@@ -84,17 +136,28 @@ function requestExit() {
 
 defineShortcuts({
   ' ': () => {
-    if (!showAnswer.value) revealAnswer()
+    if (isOutput.value) continueOutput()
+    else revealAnswer()
+  },
+  'enter': () => {
+    if (isOutput.value) continueOutput()
+  },
+  'meta_enter': {
+    usingInput: true,
+    handler: () => revealAnswer()
   },
   'h': revealHint,
-  'escape': () => {
-    if (confirmExit.value) confirmExit.value = false
-    else requestExit()
+  'escape': {
+    usingInput: true,
+    handler: () => {
+      if (confirmExit.value) confirmExit.value = false
+      else requestExit()
+    }
   },
-  '1': () => handleRate('again'),
-  '2': () => handleRate('hard'),
-  '3': () => handleRate('good'),
-  '4': () => handleRate('easy')
+  '1': () => handleNumber(0, 'again'),
+  '2': () => handleNumber(1, 'hard'),
+  '3': () => handleNumber(2, 'good'),
+  '4': () => handleNumber(3, 'easy')
 })
 </script>
 
@@ -179,24 +242,55 @@ defineShortcuts({
         >
           {{ formatDifficulty(currentQuestion.difficulty) }}
         </UBadge>
+        <UBadge
+          v-if="isOutput"
+          color="primary"
+          variant="subtle"
+          icon="i-lucide-terminal"
+        >
+          Predict the output
+        </UBadge>
       </div>
 
-      <h1 class="text-2xl font-semibold leading-snug text-highlighted">
-        {{ currentQuestion.title }}
-      </h1>
+      <!-- eslint-disable vue/no-v-html -- titleHtml is escaped by inlineCode() -->
+      <h1
+        class="text-2xl font-semibold leading-snug text-highlighted"
+        v-html="titleHtml"
+      />
+      <!-- eslint-enable vue/no-v-html -->
     </div>
 
-    <div class="flex flex-col gap-4">
-      <div class="flex flex-wrap gap-2">
+    <!-- Output questions: pick an option, graded instantly -->
+    <OutputQuestion
+      v-if="isOutput"
+      ref="outputRef"
+      v-model="selectedChoice"
+      :question="currentQuestion"
+    />
+
+    <!-- Open questions: answer first, then check against the key points -->
+    <div
+      v-else
+      class="flex flex-col gap-4"
+    >
+      <AnswerDraft
+        v-if="answerFirst && !showAnswer"
+        v-model="draft"
+        @recorded="recordedSeconds = $event"
+      />
+
+      <div
+        v-if="!showAnswer"
+        class="flex flex-wrap items-center gap-2"
+      >
         <UButton
-          v-if="!showAnswer"
           size="lg"
           icon="i-lucide-eye"
           @click="revealAnswer"
         >
-          Reveal Answer
+          {{ answerFirst ? 'Check my answer' : 'Reveal answer' }}
           <UKbd class="ml-2 hidden sm:inline-flex">
-            Space
+            {{ answerFirst ? '⌘ Enter' : 'Space' }}
           </UKbd>
         </UButton>
         <UButton
@@ -222,36 +316,94 @@ defineShortcuts({
         :description="currentQuestion.hint"
       />
 
-      <UCard
-        v-if="showAnswer"
-        class="prose dark:prose-invert max-w-none"
-      >
-        <MarkdownContent
-          v-if="currentQuestion.answer"
-          :content="currentQuestion.answer"
-        />
-        <p
-          v-else
-          class="text-muted"
+      <template v-if="showAnswer">
+        <div
+          v-if="draft.trim()"
+          class="rounded-2xl border border-default/70 p-4 text-sm"
         >
-          No answer content yet.
-        </p>
-      </UCard>
+          <p class="mb-1 text-xs font-medium uppercase tracking-wide text-dimmed">
+            You wrote
+          </p>
+          <p class="whitespace-pre-wrap text-muted">
+            {{ draft }}
+          </p>
+        </div>
+
+        <KeyPointsChecklist
+          v-if="keyPoints.length"
+          v-model="checked"
+          :points="keyPoints"
+          :detected="detected"
+        />
+
+        <div>
+          <UButton
+            v-if="keyPoints.length"
+            color="neutral"
+            variant="ghost"
+            :trailing-icon="showFullAnswer ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'"
+            @click="showFullAnswer = !showFullAnswer"
+          >
+            {{ showFullAnswer ? 'Hide full answer' : 'Read the full answer' }}
+          </UButton>
+          <UCard
+            v-if="showFullAnswer"
+            class="prose dark:prose-invert mt-2 max-w-none"
+          >
+            <MarkdownContent
+              v-if="currentQuestion.answer"
+              :content="currentQuestion.answer"
+            />
+            <p
+              v-else
+              class="text-muted"
+            >
+              No answer content yet.
+            </p>
+          </UCard>
+        </div>
+      </template>
     </div>
 
     <!-- Pinned so you never have to scroll past a long answer to rate it. -->
     <div
-      v-if="showAnswer"
+      v-if="showAnswer || outputRating"
       class="sticky bottom-0 -mx-4 mt-auto border-t border-default/80 bg-default/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6"
     >
-      <p class="mb-2 text-sm text-muted">
-        How well did you know this?
-      </p>
-      <RatingButtons
-        :intervals="intervals"
-        :disabled="confirmExit"
-        @rate="handleRate"
-      />
+      <div
+        v-if="outputRating"
+        class="flex items-center justify-between gap-3"
+      >
+        <p class="text-sm text-muted">
+          {{ outputRating === 'good' ? 'Nice — this comes back in a few days.' : 'It will come back tomorrow.' }}
+        </p>
+        <UButton
+          size="lg"
+          trailing-icon="i-lucide-arrow-right"
+          @click="continueOutput"
+        >
+          Continue
+          <UKbd class="ml-1 hidden sm:inline-flex">
+            Enter
+          </UKbd>
+        </UButton>
+      </div>
+      <template v-else>
+        <p class="mb-2 text-sm text-muted">
+          <template v-if="suggested">
+            Suggested from your checklist: <span class="font-medium text-highlighted">{{ suggested }}</span> — your call.
+          </template>
+          <template v-else>
+            How well did you know this?
+          </template>
+        </p>
+        <RatingButtons
+          :intervals="intervals"
+          :suggested="suggested"
+          :disabled="confirmExit"
+          @rate="handleRate"
+        />
+      </template>
     </div>
   </div>
 </template>
