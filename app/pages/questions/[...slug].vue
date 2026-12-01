@@ -215,7 +215,10 @@ async function generateQuestionImage() {
           >
             {{ formatDifficulty(question.difficulty) }}
           </UBadge>
-          <QuestionStatusBadge :status="getQuestionStatus(question.id)" />
+          <!-- Progress lives in the browser for visitors, so the status renders client-side. -->
+          <ClientOnly>
+            <QuestionStatusBadge :status="getQuestionStatus(question.id)" />
+          </ClientOnly>
           <UBadge
             v-if="isAdmin && question.status === 'archived'"
             color="neutral"

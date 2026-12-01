@@ -15,7 +15,7 @@ useSiteSeo({
 })
 
 const { user, isVisitor, signIn } = useAuth()
-const { state } = useReviewState()
+const { state, hydrated } = useReviewState()
 const { pending, topicStats, masteredCount } = useStatistics()
 const { dueCountForMode, sessionCountForMode, startSession } = usePracticeSession()
 
@@ -23,9 +23,13 @@ const greeting = useGreeting()
 const tip = useTipOfTheDay()
 const mode = computed(() => state.value.settings.defaultPracticeMode)
 
-/** Visitors who already practised get the real home, not the marketing page. */
+/**
+ * Visitors who already practised get the real home, not the marketing page.
+ * Their progress lives in localStorage, so wait until it is loaded — deciding
+ * earlier would differ from the server render (hydration mismatch).
+ */
 const hasProgress = computed(() => Object.keys(state.value.reviews).length > 0)
-const showLanding = computed(() => isVisitor.value && !hasProgress.value)
+const showLanding = computed(() => isVisitor.value && (!hydrated.value || !hasProgress.value))
 
 const dueCount = computed(() => dueCountForMode(mode.value))
 const sessionCount = computed(() => sessionCountForMode(mode.value))

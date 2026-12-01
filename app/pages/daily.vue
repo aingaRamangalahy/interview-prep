@@ -94,93 +94,105 @@ defineShortcuts({
       </p>
     </div>
 
-    <div
-      v-if="pending"
-      class="flex justify-center py-16"
-    >
-      <UIcon
-        name="i-lucide-loader-circle"
-        class="size-8 animate-spin text-muted"
-      />
-    </div>
-
-    <UAlert
-      v-else-if="error || !question"
-      color="error"
-      variant="subtle"
-      title="Couldn't load today's question"
-      description="Check your connection and refresh."
-    />
-
-    <template v-else>
-      <OutputQuestion
-        ref="outputRef"
-        v-model="selected"
-        :question="question"
-        @answered="onAnswered"
-      />
+    <!-- The question depends on the visitor's local date, so it renders in the browser only. -->
+    <ClientOnly>
+      <template #fallback>
+        <div class="flex justify-center py-16">
+          <UIcon
+            name="i-lucide-loader-circle"
+            class="size-8 animate-spin text-muted"
+          />
+        </div>
+      </template>
 
       <div
-        v-if="result"
-        class="space-y-5 rounded-2xl border border-default/80 bg-elevated/35 p-5"
+        v-if="pending"
+        class="flex justify-center py-16"
       >
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p class="text-lg font-semibold text-highlighted">
-              {{ result.correct ? 'Solved' : 'Missed it' }} in {{ result.seconds }}s
-            </p>
-            <p class="text-sm text-muted">
-              <template v-if="percentCorrect !== null">
-                {{ percentCorrect }}% of {{ totalAnswers }} developers got it right.
-              </template>
-              <template v-if="dailyStreak > 1">
-                🔥 {{ dailyStreak }}-day daily streak.
-              </template>
-            </p>
-          </div>
-          <UButton
-            icon="i-lucide-share-2"
-            @click="share"
-          >
-            Share result
-          </UButton>
-        </div>
-
-        <ul
-          v-if="totalAnswers"
-          class="space-y-2"
-        >
-          <li
-            v-for="(choice, index) in question.choices"
-            :key="choice"
-            class="space-y-1"
-          >
-            <div class="flex justify-between font-mono text-xs">
-              <span :class="index === question.correctChoice ? 'text-success' : 'text-muted'">{{ choice }}</span>
-              <span class="text-muted">{{ percentFor(index) }}%</span>
-            </div>
-            <UProgress
-              :model-value="percentFor(index)"
-              size="xs"
-              :color="index === question.correctChoice ? 'success' : 'neutral'"
-            />
-          </li>
-        </ul>
-
-        <div class="flex flex-wrap items-center gap-2 border-t border-default/70 pt-4">
-          <p class="flex-1 text-sm text-muted">
-            Come back tomorrow for #{{ (info?.number ?? 0) + 1 }}. Meanwhile, today's 5-minute session keeps the rest sharp.
-          </p>
-          <UButton
-            to="/"
-            color="neutral"
-            variant="soft"
-            trailing-icon="i-lucide-arrow-right"
-          >
-            Today's session
-          </UButton>
-        </div>
+        <UIcon
+          name="i-lucide-loader-circle"
+          class="size-8 animate-spin text-muted"
+        />
       </div>
-    </template>
+
+      <UAlert
+        v-else-if="error || !question"
+        color="error"
+        variant="subtle"
+        title="Couldn't load today's question"
+        description="Check your connection and refresh."
+      />
+
+      <template v-else>
+        <OutputQuestion
+          ref="outputRef"
+          v-model="selected"
+          :question="question"
+          @answered="onAnswered"
+        />
+
+        <div
+          v-if="result"
+          class="space-y-5 rounded-2xl border border-default/80 bg-elevated/35 p-5"
+        >
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-lg font-semibold text-highlighted">
+                {{ result.correct ? 'Solved' : 'Missed it' }} in {{ result.seconds }}s
+              </p>
+              <p class="text-sm text-muted">
+                <template v-if="percentCorrect !== null">
+                  {{ percentCorrect }}% of {{ totalAnswers }} developers got it right.
+                </template>
+                <template v-if="dailyStreak > 1">
+                  🔥 {{ dailyStreak }}-day daily streak.
+                </template>
+              </p>
+            </div>
+            <UButton
+              icon="i-lucide-share-2"
+              @click="share"
+            >
+              Share result
+            </UButton>
+          </div>
+
+          <ul
+            v-if="totalAnswers"
+            class="space-y-2"
+          >
+            <li
+              v-for="(choice, index) in question.choices"
+              :key="choice"
+              class="space-y-1"
+            >
+              <div class="flex justify-between font-mono text-xs">
+                <span :class="index === question.correctChoice ? 'text-success' : 'text-muted'">{{ choice }}</span>
+                <span class="text-muted">{{ percentFor(index) }}%</span>
+              </div>
+              <UProgress
+                :model-value="percentFor(index)"
+                size="xs"
+                :color="index === question.correctChoice ? 'success' : 'neutral'"
+              />
+            </li>
+          </ul>
+
+          <div class="flex flex-wrap items-center gap-2 border-t border-default/70 pt-4">
+            <p class="flex-1 text-sm text-muted">
+              Come back tomorrow for #{{ (info?.number ?? 0) + 1 }}. Meanwhile, today's 5-minute session keeps the rest sharp.
+            </p>
+            <UButton
+              to="/"
+              color="neutral"
+              variant="soft"
+              trailing-icon="i-lucide-arrow-right"
+            >
+              Today's session
+            </UButton>
+          </div>
+        </div>
+      </template>
+    </ClientOnly>
   </div>
 </template>
