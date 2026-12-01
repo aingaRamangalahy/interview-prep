@@ -9,6 +9,7 @@ const routeTitles: Record<string, string> = {
   '/practice/complete': 'Session Complete',
   '/questions': 'Question Library',
   '/statistics': 'Statistics',
+  '/daily': 'Daily Question',
   '/settings': 'Settings',
   '/admin/users': 'Manage Users'
 }

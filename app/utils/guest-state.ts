@@ -51,6 +51,7 @@ export function mergeAppStates(serverState: AppState, guestState: AppState): App
   return {
     ...serverState,
     reviews,
-    mutedQuestionIds
+    mutedQuestionIds,
+    dailyResults: { ...(guestState.dailyResults ?? {}), ...(serverState.dailyResults ?? {}) }
   }
 }

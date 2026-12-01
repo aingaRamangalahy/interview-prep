@@ -213,13 +213,28 @@ defineShortcuts({
               Free, forever
             </span>
           </div>
+
+          <NuxtLink
+            to="/daily"
+            class="inline-flex items-center gap-1.5 text-sm font-medium text-highlighted underline-offset-4 hover:underline"
+          >
+            <UIcon
+              name="i-lucide-terminal"
+              class="size-4"
+            />
+            Or try today's one-minute JavaScript puzzle
+            <UIcon
+              name="i-lucide-arrow-right"
+              class="size-4"
+            />
+          </NuxtLink>
         </div>
       </section>
     </template>
 
     <!-- ============================= SIGNED-IN HOME ============================= -->
     <template v-else>
-      <section class="relative grid gap-12 py-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-20 lg:min-h-[calc(100dvh-7rem)] lg:py-10">
+      <section class="relative grid gap-12 py-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-20 lg:min-h-[calc(100dvh-7rem)] lg:py-10">
         <!-- Soft vertical rules — Learnin atmosphere, stays within design tokens -->
         <div
           aria-hidden="true"
@@ -320,29 +335,33 @@ defineShortcuts({
           </div>
         </div>
 
-        <!-- Secondary: progress proof (right — Learnin stats column) -->
-        <aside class="lg:border-l lg:border-default/70 lg:pl-8">
-          <div
-            v-for="(stat, index) in homeStats"
-            :key="stat.label"
-            class="py-5 first:pt-0 last:pb-0"
-            :class="index > 0 ? 'border-t border-default/70' : ''"
-          >
-            <p class="font-mono text-4xl font-semibold tabular-nums tracking-tight text-highlighted sm:text-5xl">
-              {{ stat.value }}
-            </p>
-            <p class="mt-1.5 text-sm text-muted">
-              {{ stat.label }}
-              <span
-                v-if="stat.hint"
-                class="text-dimmed"
-              > · {{ stat.hint }}</span>
-            </p>
+        <!-- Secondary: daily question, interview readiness, progress -->
+        <aside class="space-y-4 lg:border-l lg:border-default/70 lg:pl-8">
+          <DailyTeaser />
+
+          <ReadinessCard />
+
+          <div class="grid grid-cols-3 gap-3">
+            <div
+              v-for="stat in homeStats"
+              :key="stat.label"
+            >
+              <p class="font-mono text-3xl font-semibold tabular-nums tracking-tight text-highlighted">
+                {{ stat.value }}
+              </p>
+              <p class="mt-1 text-xs text-muted">
+                {{ stat.label }}
+                <span
+                  v-if="stat.hint"
+                  class="text-dimmed"
+                > · {{ stat.hint }}</span>
+              </p>
+            </div>
           </div>
 
           <NuxtLink
             to="/statistics"
-            class="mt-2 inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-highlighted"
+            class="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-highlighted"
           >
             Full statistics
             <UIcon

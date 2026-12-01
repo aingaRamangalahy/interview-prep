@@ -97,6 +97,10 @@ export interface AppSettings {
   newPerDay: number
   /** Ask for a typed or spoken answer before revealing the ideal one. */
   answerFirst: boolean
+  /** Local date (YYYY-MM-DD) of the next interview, if any. */
+  interviewDate: string | null
+  /** Topics the next interview covers; empty = every topic. */
+  targetSubcategories: Subcategory[]
 }
 
 export interface AppState {
@@ -107,6 +111,15 @@ export interface AppState {
   longestStreak: number
   settings: AppSettings
   mutedQuestionIds: string[]
+  /** Daily question results keyed by local date. */
+  dailyResults: Record<string, DailyResult>
+}
+
+export interface DailyResult {
+  questionId: string
+  choice: number
+  correct: boolean
+  seconds: number
 }
 
 export interface ActiveSession {

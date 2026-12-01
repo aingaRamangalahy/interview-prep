@@ -7,6 +7,7 @@ const { user, isVisitor, isAdmin, signOut } = useAuth()
 const links = computed(() => {
   const items = [
     { label: 'Home', to: '/', icon: 'i-lucide-house' },
+    { label: 'Daily question', to: '/daily', icon: 'i-lucide-terminal' },
     { label: 'Practice', to: '/practice', icon: 'i-lucide-play-circle' },
     { label: 'Questions', to: '/questions', icon: 'i-lucide-library' },
     { label: 'Statistics', to: '/statistics', icon: 'i-lucide-bar-chart-3' },

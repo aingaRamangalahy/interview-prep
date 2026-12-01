@@ -18,9 +18,12 @@ const DEFAULT_STATE: AppState = {
     defaultPracticeMode: 'mixed',
     customSubcategories: ['javascript', 'vue', 'behavioral'],
     newPerDay: 5,
-    answerFirst: true
+    answerFirst: true,
+    interviewDate: null,
+    targetSubcategories: []
   },
-  mutedQuestionIds: []
+  mutedQuestionIds: [],
+  dailyResults: {}
 }
 
 export async function getUserState(userId: string): Promise<AppState> {

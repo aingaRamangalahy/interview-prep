@@ -7,7 +7,9 @@ const DEFAULT_SETTINGS: AppSettings = {
   defaultPracticeMode: 'mixed',
   customSubcategories: ['javascript', 'vue', 'behavioral'],
   newPerDay: 5,
-  answerFirst: true
+  answerFirst: true,
+  interviewDate: null,
+  targetSubcategories: []
 }
 
 /** Fill in fields added after a state was saved (settings are merged key by key). */
@@ -29,7 +31,8 @@ function createDefaultState(): AppState {
     currentStreak: 0,
     longestStreak: 0,
     settings: { ...DEFAULT_SETTINGS },
-    mutedQuestionIds: []
+    mutedQuestionIds: [],
+    dailyResults: {}
   }
 }
 

@@ -36,6 +36,10 @@ const BUNDLED_OUTPUT_QUESTIONS: Question[] = (outputQuestions as {
   correctChoice: item.correctChoice
 }))
 
+export function listBundledOutputQuestions(): Question[] {
+  return BUNDLED_OUTPUT_QUESTIONS
+}
+
 export function isBundledQuestion(slug: string): boolean {
   return BUNDLED_OUTPUT_QUESTIONS.some(q => q.id === slug)
 }
