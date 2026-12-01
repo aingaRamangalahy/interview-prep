@@ -17,6 +17,12 @@ const { state, updateSettings } = useReviewState()
 const { pending } = useQuestions()
 const { startSession, dueCountForMode, availableCountForMode } = usePracticeSession()
 
+const EXTRA_MODES = [
+  { to: '/practice/mock', icon: 'i-lucide-timer', title: 'Mock interview', description: 'Timed, no hints, with follow-ups. Review at the end.' },
+  { to: '/daily', icon: 'i-lucide-terminal', title: 'Daily question', description: 'One predict-the-output puzzle, same for everyone.' },
+  { to: '/stories', icon: 'i-lucide-book-open-text', title: 'Story bank', description: 'Write and rehearse your STAR stories.' }
+]
+
 const QUICK_MODES: PracticeModePreset[] = ['mixed', 'technical', 'non-technical']
 const quickPresets = computed(() => PRACTICE_MODE_OPTIONS.filter(option => QUICK_MODES.includes(option.value)))
 
@@ -71,6 +77,24 @@ function beginSession() {
         Choose a mode and start today's session.
       </p>
     </section>
+
+    <div class="grid gap-3 sm:grid-cols-3">
+      <NuxtLink
+        v-for="card in EXTRA_MODES"
+        :key="card.to"
+        :to="card.to"
+        class="group flex items-start gap-3 rounded-2xl border border-default bg-elevated/30 p-4 transition-colors hover:border-primary/35 hover:bg-elevated/55"
+      >
+        <UIcon
+          :name="card.icon"
+          class="mt-0.5 size-5 shrink-0 text-primary"
+        />
+        <span>
+          <span class="block font-medium text-highlighted">{{ card.title }}</span>
+          <span class="block text-sm text-muted">{{ card.description }}</span>
+        </span>
+      </NuxtLink>
+    </div>
 
     <div class="grid gap-3 sm:grid-cols-3">
       <button

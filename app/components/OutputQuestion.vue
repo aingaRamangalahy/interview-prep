@@ -6,6 +6,8 @@ const props = defineProps<{
   question: Question
   /** Hide the explanation (e.g. while a timed mock is still running). */
   hideExplanation?: boolean
+  /** Show the solution even if nothing was picked (e.g. skipped in a mock). */
+  locked?: boolean
 }>()
 
 const selected = defineModel<number | null>({ default: null })
@@ -14,7 +16,7 @@ const emit = defineEmits<{
   answered: [correct: boolean]
 }>()
 
-const answered = computed(() => selected.value !== null)
+const answered = computed(() => selected.value !== null || !!props.locked)
 const isCorrect = computed(() => selected.value === props.question.correctChoice)
 const codeMarkdown = computed(() => `\`\`\`js\n${props.question.code ?? ''}\n\`\`\``)
 
@@ -72,7 +74,7 @@ function choiceClass(index: number) {
       :color="isCorrect ? 'success' : 'error'"
       variant="subtle"
       :icon="isCorrect ? 'i-lucide-party-popper' : 'i-lucide-circle-x'"
-      :title="isCorrect ? 'Correct' : 'Not quite'"
+      :title="isCorrect ? 'Correct' : selected === null ? 'Skipped' : 'Not quite'"
     >
       <template #description>
         <div class="prose prose-sm dark:prose-invert max-w-none">

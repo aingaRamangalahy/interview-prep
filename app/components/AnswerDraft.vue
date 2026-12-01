@@ -34,7 +34,7 @@ defineExpose({
       autoresize
       :maxrows="12"
       class="w-full"
-      placeholder="e.g. single thread, call stack, microtasks drain before the next macrotask…"
+      placeholder="Key words, the structure, or the full answer — whatever you would say."
     />
     <VoiceRecorder
       :max-seconds="maxSeconds"

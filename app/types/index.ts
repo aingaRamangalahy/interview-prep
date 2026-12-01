@@ -113,6 +113,32 @@ export interface AppState {
   mutedQuestionIds: string[]
   /** Daily question results keyed by local date. */
   dailyResults: Record<string, DailyResult>
+  /** Your own STAR stories for behavioral questions. */
+  stories: Story[]
+}
+
+export type StoryTheme
+  = | 'intro'
+    | 'impact'
+    | 'challenge'
+    | 'conflict'
+    | 'failure'
+    | 'leadership'
+    | 'deadline'
+    | 'feedback'
+    | 'ambiguity'
+
+export interface Story {
+  id: string
+  title: string
+  situation: string
+  task: string
+  action: string
+  result: string
+  themes: StoryTheme[]
+  updatedAt: string
+  /** Local dates you rehearsed this story out loud. */
+  rehearsals?: string[]
 }
 
 export interface DailyResult {

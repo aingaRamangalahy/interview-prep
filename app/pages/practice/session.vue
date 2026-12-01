@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Rating } from '~/types'
 import { inlineCode, keyPointsFor, matchKeyPoints, suggestRating } from '~/utils/answer-check'
+import { STORY_THEMES, themesForQuestion } from '~/utils/stories'
 import { DIFFICULTY_COLORS, formatDifficulty, formatSubcategory, SUBCATEGORY_ICONS } from '~/utils/categories'
 import { previewIntervals } from '~/utils/srs'
 
@@ -58,6 +59,13 @@ function resetQuestionState() {
 }
 
 watch(currentQuestion, resetQuestionState)
+
+/** Behavioral questions: point to the user's own STAR stories. */
+const storyThemes = computed(() => (currentQuestion.value ? themesForQuestion(currentQuestion.value) : []))
+const matchingStories = computed(() =>
+  (state.value.stories ?? []).filter(story => story.themes.some(theme => storyThemes.value.includes(theme)))
+)
+const storyThemeLabel = computed(() => STORY_THEMES.find(t => t.value === storyThemes.value[0])?.label ?? '')
 
 const isOutput = computed(() => currentQuestion.value?.kind === 'output')
 const answerFirst = computed(() => state.value.settings.answerFirst && !isOutput.value)
@@ -280,6 +288,34 @@ defineShortcuts({
       />
 
       <div
+        v-if="storyThemes.length && !showAnswer"
+        class="flex flex-wrap items-center gap-2 text-sm text-muted"
+      >
+        <UIcon
+          name="i-lucide-book-open-text"
+          class="size-4"
+        />
+        <template v-if="matchingStories.length">
+          Your stories for this:
+          <UBadge
+            v-for="story in matchingStories"
+            :key="story.id"
+            color="primary"
+            variant="subtle"
+          >
+            {{ story.title }}
+          </UBadge>
+        </template>
+        <template v-else>
+          No {{ storyThemeLabel.toLowerCase() }} story yet —
+          <NuxtLink
+            :to="`/stories?theme=${storyThemes[0]}`"
+            class="font-medium text-highlighted underline-offset-4 hover:underline"
+          >write one in the story bank</NuxtLink>
+        </template>
+      </div>
+
+      <div
         v-if="!showAnswer"
         class="flex flex-wrap items-center gap-2"
       >
@@ -334,6 +370,13 @@ defineShortcuts({
           v-model="checked"
           :points="keyPoints"
           :detected="detected"
+        />
+
+        <FollowUpCard
+          v-for="(followUp, index) in currentQuestion.followUps ?? []"
+          :key="followUp.question"
+          :follow-up="followUp"
+          :index="(currentQuestion.followUps?.length ?? 0) > 1 ? index + 1 : undefined"
         />
 
         <div>

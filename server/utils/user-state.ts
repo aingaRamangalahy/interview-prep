@@ -23,7 +23,8 @@ const DEFAULT_STATE: AppState = {
     targetSubcategories: []
   },
   mutedQuestionIds: [],
-  dailyResults: {}
+  dailyResults: {},
+  stories: []
 }
 
 export async function getUserState(userId: string): Promise<AppState> {

@@ -10,6 +10,7 @@ const routeTitles: Record<string, string> = {
   '/questions': 'Question Library',
   '/statistics': 'Statistics',
   '/daily': 'Daily Question',
+  '/stories': 'Story Bank',
   '/settings': 'Settings',
   '/admin/users': 'Manage Users'
 }

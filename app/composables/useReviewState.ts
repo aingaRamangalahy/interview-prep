@@ -32,7 +32,8 @@ function createDefaultState(): AppState {
     longestStreak: 0,
     settings: { ...DEFAULT_SETTINGS },
     mutedQuestionIds: [],
-    dailyResults: {}
+    dailyResults: {},
+    stories: []
   }
 }
 
