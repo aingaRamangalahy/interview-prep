@@ -133,10 +133,16 @@ function handleNumber(index: number, rating: Rating) {
 }
 
 /** Leaving with answers given asks first — and still credits the work done. */
+function leaveNow() {
+  confirmExit.value = false
+  clearSession()
+  router.push('/')
+}
+
 function requestExit() {
-  if (sessionProgress.value.answered === 0) {
-    clearSession()
-    router.push('/')
+  // Nothing answered, or the current question is gone: there is nothing to confirm.
+  if (sessionProgress.value.answered === 0 || !currentQuestion.value) {
+    leaveNow()
     return
   }
   confirmExit.value = true
@@ -191,9 +197,22 @@ defineShortcuts({
     <p class="text-muted">
       No questions available for this session.
     </p>
-    <UButton to="/practice">
-      Choose a mode
-    </UButton>
+    <div class="flex flex-wrap justify-center gap-2">
+      <UButton
+        color="neutral"
+        variant="soft"
+        icon="i-lucide-x"
+        @click="leaveNow"
+      >
+        Leave session
+      </UButton>
+      <UButton
+        to="/practice"
+        @click="clearSession"
+      >
+        Choose a mode
+      </UButton>
+    </div>
   </div>
 
   <div
